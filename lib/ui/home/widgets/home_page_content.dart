@@ -37,6 +37,7 @@ class _HomePageContentState extends State<HomePageContent> {
   bool _showConfetti = false;
   int _confettiBurstId = 0;
   Timer? _confettiHideTimer;
+  bool _isLocalStorageNoteDismissed = false;
 
   @override
   void didChangeDependencies() {
@@ -64,7 +65,9 @@ class _HomePageContentState extends State<HomePageContent> {
               const UserDetailsWidget(),
               // Show a brief note when app has no saved records yet so users
               // understand their data is local-only and may be lost.
-              if (state.bodyWeightEntries.isEmpty && state.foodEntries.isEmpty)
+              if (!_isLocalStorageNoteDismissed &&
+                  state.bodyWeightEntries.isEmpty &&
+                  state.foodEntries.isEmpty)
                 Card(
                   color: themeData.colorScheme.surfaceContainerHighest,
                   child: Padding(
@@ -73,12 +76,28 @@ class _HomePageContentState extends State<HomePageContent> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            translate('data_storage.title'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: titleMedium?.fontSize,
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  translate('data_storage.title'),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: titleMedium?.fontSize,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  setState(() {
+                                    _isLocalStorageNoteDismissed = true;
+                                  });
+                                },
+                                tooltip: translate('close'),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                           Text(

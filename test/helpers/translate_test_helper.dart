@@ -178,6 +178,24 @@ const Map<String, Object?> _enTestTranslations = <String, Object?>{
   'never_updated': 'Never updated',
   'could_not_launch': 'Could not launch',
   'faq': 'Frequently Asked Questions',
+  'close': 'Close',
+  'data_storage': <String, String>{
+    'title': 'Local-only storage',
+    'message':
+        'Your data is stored locally on this device. If you uninstall '
+        'the app or clear app data, saved entries may be removed. The '
+        'app focuses on recent trends, so continuing to use it provides '
+        'the most value.',
+    'message_web':
+        'Your data is stored locally in this browser. Clearing browser '
+        'data, using private mode, or switching devices may remove saved '
+        'entries. The app works best when used regularly in the same '
+        'browser.',
+  },
+  'user_details_widget': <String, String>{
+    'title_your_details': 'Your Details',
+    'title_enter_your_details': 'Enter Your Details',
+  },
   'legal_and_app_info_title': '📄 Legal & App Info',
   'developer': 'Developer',
   'developer_name': 'Dmytro Turskyi',
