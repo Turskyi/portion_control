@@ -56,8 +56,8 @@ const double kMaxDailyFoodLimit = 4000.0;
 /// This safeguard exists to prevent the app from recommending
 /// dangerously low food intake.
 ///
-/// The value of `1200 g` is derived from the widely accepted
-/// minimum safe caloric intake for adults (≈1200 kcal/day)
+/// The value of `1100 g` is derived from the widely accepted
+/// minimum safe caloric intake for adults (≈1100 kcal/day)
 /// recommended by many health organizations for weight loss.
 ///
 /// Because the app tracks food weight in grams rather than
@@ -68,14 +68,14 @@ const double kMaxDailyFoodLimit = 4000.0;
 /// This is a general safety floor and does not replace personalized
 /// medical advice. Users with special dietary needs should consult
 /// a healthcare professional.
-const double kSafeMinimumFoodIntakeG = 1200.0;
+const double kSafeMinimumFoodIntakeG = 1100.0;
 
 /// The absolute minimum daily food intake, in grams.
 ///
 /// This value represents a level below which intake might be
 /// life-threatening if sustained, and it serves as the ultimate floor
 /// for the app's adaptive algorithm, even if weight continues to increase.
-const double kAbsoluteMinimumFoodIntakeG = 1000.0;
+const double kAbsoluteMinimumFoodIntakeG = 900.0;
 
 /// When to switch to wide layout.
 const double kWideScreenThreshold = 600.0;
