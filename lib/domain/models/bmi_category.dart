@@ -88,7 +88,7 @@ enum BmiCategory {
     if (ageInYears != null &&
         gender != null &&
         ageInYears >= 2 &&
-        ageInYears <= 17 &&
+        ageInYears <= 19 &&
         gender.isMaleOrFemale) {
       final (double minBmi, double maxBmi)? pediatricLimits =
           PediatricBmiTables.getHealthyBmiRange(

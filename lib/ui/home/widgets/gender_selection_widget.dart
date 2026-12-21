@@ -9,12 +9,14 @@ class GenderSelectionWidget extends StatelessWidget {
     required this.bodyWeight,
     required this.gender,
     required this.isDetailsSubmitted,
+    required this.isMinor,
     super.key,
   });
 
   final double bodyWeight;
   final Gender gender;
   final bool isDetailsSubmitted;
+  final bool isMinor;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +25,15 @@ class GenderSelectionWidget extends StatelessWidget {
     final double? bodyLargeFontSize = textTheme.bodyLarge?.fontSize;
     final Color dividerColor = themeData.dividerColor;
     final TextStyle? titleMedium = textTheme.titleMedium;
+
+    final List<Gender> availableGenders = isMinor
+        ? <Gender>[Gender.male, Gender.female]
+        : Gender.values;
+
+    final Gender? dropdownValue = isMinor && !gender.isMaleOrFemale
+        ? null
+        : gender;
+
     return Row(
       children: <Widget>[
         Expanded(
@@ -101,7 +112,7 @@ class GenderSelectionWidget extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 17.0),
                     child: DropdownButtonFormField<Gender>(
                       key: ValueKey<String>('$bodyWeight'),
-                      value: gender,
+                      value: dropdownValue,
                       decoration: InputDecoration(
                         labelText: translate('gender'),
                         filled: true,
@@ -121,22 +132,22 @@ class GenderSelectionWidget extends StatelessWidget {
                           borderSide: BorderSide(color: themeData.primaryColor),
                         ),
                       ),
-                      items: Gender.values
+                      items: availableGenders
                           .map(
-                            (Gender gender) => DropdownMenuItem<Gender>(
-                              value: gender,
+                            (Gender g) => DropdownMenuItem<Gender>(
+                              value: g,
                               child: Row(
                                 children: <Widget>[
                                   // Display the emoji here.
                                   Text(
-                                    gender.emoji,
+                                    g.emoji,
                                     style: TextStyle(
                                       fontSize: titleMedium?.fontSize,
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    gender.displayName,
+                                    g.displayName,
                                     style: TextStyle(
                                       fontSize: titleMedium?.fontSize,
                                       fontWeight: FontWeight.w600,

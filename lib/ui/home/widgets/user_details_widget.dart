@@ -63,52 +63,39 @@ class _UserDetailsWidgetState extends State<UserDetailsWidget> {
                 ),
               ],
             ),
-            GenderSelectionWidget(
-              bodyWeight: bodyWeight,
-              gender: gender,
-              isDetailsSubmitted: state is DetailsSubmittedState,
+            InputRow(
+              label: t('user_details_widget.label_date_of_birth'),
+              controller: _dateOfBirthTextEditingController..text = dateOfBirth,
+              readOnly: true,
+              value: state is DetailsSubmittedState ? dateOfBirth : null,
+              onTap: () {
+                _pickDate(dateOfBirthDateTime: state.dateOfBirth);
+              },
             ),
-            Row(
-              spacing: 8.0,
-              children: <Widget>[
-                if (gender.isMaleOrFemale)
-                  Expanded(
-                    flex: 10,
-                    child: InputRow(
-                      label: t('user_details_widget.label_date_of_birth'),
-                      controller: _dateOfBirthTextEditingController
-                        ..text = dateOfBirth,
-                      readOnly: true,
-                      value: state is DetailsSubmittedState
-                          ? dateOfBirth
-                          : null,
-                      onTap: () {
-                        _pickDate(dateOfBirthDateTime: state.dateOfBirth);
-                      },
-                    ),
-                  ),
-                Expanded(
-                  flex: 11,
-                  child: InputRow(
-                    label: t('user_details_widget.label_height'),
-                    unit: t('user_details_widget.unit_cm'),
-                    initialValue: '${height > 0 ? height : ''}',
-                    isRequired: true,
-                    value: state is DetailsSubmittedState ? '$height' : null,
-                    onChanged: (String value) {
-                      context.read<HomeBloc>().add(UpdateHeight(value));
-                    },
-                    message: t('user_details_widget.height_hint'),
-                    onUnitTap: _showHeightHintDialog,
-                    onSave: !isDetailsSubmitted
-                        ? () {
-                            context.read<HomeBloc>().add(const SubmitDetails());
-                          }
-                        : null,
-                    isSaveEnabled: height >= constants.kMinUserHeight,
-                  ),
-                ),
-              ],
+            if (state.isMinor)
+              GenderSelectionWidget(
+                bodyWeight: bodyWeight,
+                gender: gender,
+                isDetailsSubmitted: state is DetailsSubmittedState,
+                isMinor: true,
+              ),
+            InputRow(
+              label: t('user_details_widget.label_height'),
+              unit: t('user_details_widget.unit_cm'),
+              initialValue: '${height > 0 ? height : ''}',
+              isRequired: true,
+              value: state is DetailsSubmittedState ? '$height' : null,
+              onChanged: (String value) {
+                context.read<HomeBloc>().add(UpdateHeight(value));
+              },
+              message: t('user_details_widget.height_hint'),
+              onUnitTap: _showHeightHintDialog,
+              onSave: !isDetailsSubmitted
+                  ? () {
+                      context.read<HomeBloc>().add(const SubmitDetails());
+                    }
+                  : null,
+              isSaveEnabled: height >= constants.kMinUserHeight,
             ),
             if (isDetailsSubmitted ||
                 MediaQuery.sizeOf(context).width >=

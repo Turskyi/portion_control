@@ -57,6 +57,8 @@ class UserDetails {
     return calculatedAge;
   }
 
+  bool get isMinor => dateOfBirth != null && age < 20;
+
   /// Converts the UserDetails object to a map (for saving to SharedPreferences)
   Map<String, dynamic> toMap() {
     return <String, Object?>{

@@ -520,9 +520,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         return;
       }
 
-      if (dateOfBirth != null &&
-          state.userDetails.age < 18 &&
-          !gender.isMaleOrFemale) {
+      final Gender finalGender = state.isMinor ? gender : Gender.preferNotToSay;
+
+      if (state.isMinor && !finalGender.isMaleOrFemale) {
         emit(
           GenderError(
             errorMessage: translate('error.gender_required_for_minors'),

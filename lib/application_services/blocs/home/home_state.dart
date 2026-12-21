@@ -86,6 +86,8 @@ sealed class HomeState {
 
   int get age => userDetails.age;
 
+  bool get isMinor => userDetails.isMinor;
+
   double get totalConsumedToday => foodEntries.fold(
     0.0,
     (double sum, FoodWeight entry) => sum + entry.weight,

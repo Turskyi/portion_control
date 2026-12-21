@@ -27,7 +27,7 @@ class GrowthChartDataTable extends StatelessWidget {
             label: Text(translate('healthy_weight.growth_chart_col_girls')),
           ),
         ],
-        rows: List<DataRow>.generate(16, (int index) {
+        rows: List<DataRow>.generate(18, (int index) {
           final int age = index + 2;
           final (double boysMin, double boysMax)? boys =
               PediatricBmiTables.getHealthyBmiRange(

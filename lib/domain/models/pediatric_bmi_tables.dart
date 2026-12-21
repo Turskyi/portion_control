@@ -1,7 +1,7 @@
 import 'package:portion_control/domain/enums/gender.dart';
 
 /// Provides CDC/WHO pediatric BMI 5th and 85th percentile threshold boundaries
-/// for children and adolescents aged 2 to 17 years.
+/// for children and adolescents aged 2 to 19 years.
 ///
 /// Under 5th percentile: Underweight
 /// 5th to <85th percentile: Healthy Weight
@@ -10,7 +10,7 @@ import 'package:portion_control/domain/enums/gender.dart';
 abstract final class PediatricBmiTables {
   const PediatricBmiTables._();
 
-  // Boys 5th percentile (min healthy BMI) by age 2..17
+  // Boys 5th percentile (min healthy BMI) by age 2..19
   static const Map<int, double> _boysMinHealthyBmi = <int, double>{
     2: 14.7,
     3: 14.3,
@@ -28,9 +28,11 @@ abstract final class PediatricBmiTables {
     15: 16.8,
     16: 17.3,
     17: 17.8,
+    18: 18.2,
+    19: 18.5,
   };
 
-  // Boys 85th percentile (max healthy BMI) by age 2..17
+  // Boys 85th percentile (max healthy BMI) by age 2..19
   static const Map<int, double> _boysMaxHealthyBmi = <int, double>{
     2: 18.2,
     3: 17.4,
@@ -48,9 +50,11 @@ abstract final class PediatricBmiTables {
     15: 23.4,
     16: 24.2,
     17: 24.9,
+    18: 25.5,
+    19: 26.0,
   };
 
-  // Girls 5th percentile (min healthy BMI) by age 2..17
+  // Girls 5th percentile (min healthy BMI) by age 2..19
   static const Map<int, double> _girlsMinHealthyBmi = <int, double>{
     2: 14.4,
     3: 14.0,
@@ -68,9 +72,11 @@ abstract final class PediatricBmiTables {
     15: 17.0,
     16: 17.4,
     17: 17.7,
+    18: 17.9,
+    19: 18.0,
   };
 
-  // Girls 85th percentile (max healthy BMI) by age 2..17
+  // Girls 85th percentile (max healthy BMI) by age 2..19
   static const Map<int, double> _girlsMaxHealthyBmi = <int, double>{
     2: 18.0,
     3: 17.2,
@@ -88,20 +94,22 @@ abstract final class PediatricBmiTables {
     15: 24.0,
     16: 24.6,
     17: 24.9,
+    18: 25.2,
+    19: 25.5,
   };
 
   /// Returns `(minHealthyBmi, maxHealthyBmi)` for the given [ageInYears]
   /// and [gender].
   ///
-  /// Returns `null` if the age is outside 2..17 or if [gender] is not
+  /// Returns `null` if the age is outside 2..19 or if [gender] is not
   /// `male` or `female`.
   static (double minBmi, double maxBmi)? getHealthyBmiRange({
     required int ageInYears,
     required Gender gender,
   }) {
-    if (ageInYears < 2 || ageInYears > 17) return null;
+    if (ageInYears < 2 || ageInYears > 19) return null;
 
-    final int clampedAge = ageInYears.clamp(2, 17);
+    final int clampedAge = ageInYears.clamp(2, 19);
 
     if (gender == Gender.male) {
       final double? minBmi = _boysMinHealthyBmi[clampedAge];
