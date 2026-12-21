@@ -68,3 +68,4 @@ ios/Runner/GoogleService-Info.plist
 /android/app/.cxx/
 /.firebase/
 /web/build/
+/android/.kotlin/sessions/

@@ -1,0 +1,13 @@
+## Flutter wrapper rules
+-keep class io.flutter.app.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.util.** { *; }
+-keep class io.flutter.view.** { *; }
+-keep class io.flutter.embedding.** { *; }
+-keep class io.flutter.provider.** { *; }
+-keep class io.flutter.plugin.editing.** { *; }
+-keep class io.flutter.plugin.common.** { *; }
+-keep class io.flutter.plugin.text.** { *; }
+-keep class io.flutter.plugin.platform.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-dontwarn io.flutter.embedding.**
