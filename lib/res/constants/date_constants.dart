@@ -1,4 +1,4 @@
-const int _minAllowedAge = 16;
+const int _minAllowedAge = 2;
 const int _maxAllowedAge = 120;
 
 /// Returns the latest allowed birth date for a user to be at least

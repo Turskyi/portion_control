@@ -112,7 +112,8 @@
     "body_weight_too_low": "Вага тіла не повинна бути нижчою за {minBodyWeight} кг.",
     "failed_to_submit_body_weight": "Не вдалося надіслати вагу тіла: {errorDetails}.",
     "invalid_height": "Некоректний формат зросту",
-    "invalid_food_weight": "Некоректна вага їжі"
+    "invalid_food_weight": "Некоректна вага їжі",
+    "gender_required_for_minors": "Будь ласка, виберіть Чоловіча або Жіноча стать для користувачів віком до 18 років."
   },
   "about_us": {
     "title": "Про нас",
@@ -202,7 +203,15 @@
     "bmi_source_who_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
     "bmi_source_cdc": "CDC - Про ІМТ дорослих",
     "bmi_source_cdc_url": "https://www.cdc.gov/healthyweight/assessing/bmi/adult_bmi/index.html",
-    "midpoint_prefix": "Середина діапазону: "
+    "midpoint_prefix": "Середина діапазону: ",
+    "user_details_info_tooltip": "Інформація про розрахунок та стать",
+    "user_details_info_title": "Як використовується здорова вага та стать",
+    "user_details_info_description": "• Дорослі (18+):\nРозраховується тільки за зростом і вагою:\nЗдорова вага = від 18,5 до 24,9 × Зріст(м)²\nСтать зберігається у профілі, але не використовується у формулі для дорослих.\n\n• Діти та підлітки (2–17):\nРозраховується за віком, зростом та біологічною статтю:\n1. Чоловіча стать використовує графік росту CDC/ВООЗ для хлопчиків; жіноча — для дівчаток.\n2. Графік визначає мінімальний та максимальний рекомендований здоровий ІМТ для їхнього віку та статі.\n3. Здорова вага = [Мінімальний Здоровий ІМТ з графіку × Зріст(м)², Максимальний Здоровий ІМТ з графіку × Зріст(м)²].",
+    "growth_chart_expansion_title": "Переглянути дані діаграми росту CDC/ВООЗ",
+    "growth_chart_col_age": "Вік",
+    "growth_chart_col_boys": "Хлопчики (Мін – Макс ІМТ)",
+    "growth_chart_col_girls": "Дівчатка (Мін – Макс ІМТ)",
+    "growth_chart_years_old_suffix": "р."
   },
   "home_page": {
     "enter_weight_instruction": "👉 Введіть вагу перед першим прийомом їжі.",

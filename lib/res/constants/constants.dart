@@ -33,7 +33,7 @@ const double kMinHealthyBmi = 18.5;
 
 const double kMinBodyWeight = 20.0;
 
-const int kMinAge = 18;
+const int kMinAge = 2;
 
 /// Absolute upper bound for daily food intake, in grams.
 ///

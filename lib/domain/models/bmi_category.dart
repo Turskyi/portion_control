@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_translate/flutter_translate.dart';
+import 'package:portion_control/domain/enums/gender.dart';
+import 'package:portion_control/domain/models/pediatric_bmi_tables.dart';
 
 enum BmiCategory {
   underweight,
@@ -10,14 +12,24 @@ enum BmiCategory {
   static const double minHealthyBmi = 18.5;
   static const double maxHealthyBmi = 24.9;
 
-  static BmiCategory fromBmi(double bmi) {
+  /// Determines the [BmiCategory] for a given [bmi], optionally considering
+  /// pediatric age (2..17) and biological [gender].
+  static BmiCategory fromBmi(
+    double bmi, {
+    int? ageInYears,
+    Gender? gender,
+  }) {
     final double roundedBmi = roundBmi(bmi);
+    final (double minBmi, double maxBmi) = getHealthyBmiLimits(
+      ageInYears: ageInYears,
+      gender: gender,
+    );
 
-    if (roundedBmi < minHealthyBmi) {
+    if (roundedBmi < minBmi) {
       return BmiCategory.underweight;
-    } else if (roundedBmi <= maxHealthyBmi) {
+    } else if (roundedBmi <= maxBmi) {
       return BmiCategory.healthy;
-    } else if (roundedBmi < 30.0) {
+    } else if (roundedBmi < (maxBmi + 5.1)) {
       return BmiCategory.overweight;
     } else {
       return BmiCategory.obese;
@@ -29,9 +41,17 @@ enum BmiCategory {
   static BmiCategory fromWeightAndHeight({
     required double weightKg,
     required double heightCm,
+    int? ageInYears,
+    Gender? gender,
   }) {
-    final (double minHealthyWeight, double maxHealthyWeight) =
-        healthyWeightRange(heightCm);
+    final (
+      double minHealthyWeight,
+      double maxHealthyWeight,
+    ) = healthyWeightRange(
+      heightCm,
+      ageInYears: ageInYears,
+      gender: gender,
+    );
 
     // Round weight to 1 decimal place to match UI input and display.
     final double roundedWeight = (weightKg * 10).roundToDouble() / 10;
@@ -41,13 +61,17 @@ enum BmiCategory {
     } else if (roundedWeight <= maxHealthyWeight) {
       return BmiCategory.healthy;
     } else {
-      // For higher categories, we can fall back to BMI-based classification
-      // or define similar boundaries. Standard overweight is BMI < 30.
       final double heightInMeters = heightCm / 100;
       final double bmi = weightKg / (heightInMeters * heightInMeters);
       final double roundedBmi = roundBmi(bmi);
 
-      if (roundedBmi < 30.0) {
+      final (double _, double maxHealthyBmi) = getHealthyBmiLimits(
+        ageInYears: ageInYears,
+        gender: gender,
+      );
+      final double obeseThreshold = maxHealthyBmi + 5.1;
+
+      if (roundedBmi < obeseThreshold) {
         return BmiCategory.overweight;
       } else {
         return BmiCategory.obese;
@@ -55,23 +79,66 @@ enum BmiCategory {
     }
   }
 
+  /// Returns `(minHealthyBmi, maxHealthyBmi)` for standard adults or
+  /// pediatric ages.
+  static (double min, double max) getHealthyBmiLimits({
+    int? ageInYears,
+    Gender? gender,
+  }) {
+    if (ageInYears != null &&
+        gender != null &&
+        ageInYears >= 2 &&
+        ageInYears <= 17 &&
+        gender.isMaleOrFemale) {
+      final (double minBmi, double maxBmi)? pediatricLimits =
+          PediatricBmiTables.getHealthyBmiRange(
+            ageInYears: ageInYears,
+            gender: gender,
+          );
+      if (pediatricLimits != null) {
+        return pediatricLimits;
+      }
+    }
+
+    return (minHealthyBmi, maxHealthyBmi);
+  }
+
   /// Returns the healthy weight range (min, max) for a given height in cm,
   /// rounded to 1 decimal place.
-  static (double min, double max) healthyWeightRange(double heightCm) {
+  static (double min, double max) healthyWeightRange(
+    double heightCm, {
+    int? ageInYears,
+    Gender? gender,
+  }) {
     final double heightInMeters = heightCm / 100;
     final double h2 = heightInMeters * heightInMeters;
 
+    final (double minBmi, double maxBmi) = getHealthyBmiLimits(
+      ageInYears: ageInYears,
+      gender: gender,
+    );
+
     return (
-      (minHealthyBmi * h2 * 10).roundToDouble() / 10,
-      (maxHealthyBmi * h2 * 10).roundToDouble() / 10,
+      (minBmi * h2 * 10).roundToDouble() / 10,
+      (maxBmi * h2 * 10).roundToDouble() / 10,
     );
   }
 
   /// Returns midpoint of healthy weight range for a given height in cm,
   /// rounded to 1 decimal place.
-  static double midpointWeight(double heightCm) {
-    final (double minHealthyWeight, double maxHealthyWeight) =
-        healthyWeightRange(heightCm);
+  static double midpointWeight(
+    double heightCm, {
+    int? ageInYears,
+    Gender? gender,
+  }) {
+    final (
+      double minHealthyWeight,
+      double maxHealthyWeight,
+    ) = healthyWeightRange(
+      heightCm,
+      ageInYears: ageInYears,
+      gender: gender,
+    );
     return ((minHealthyWeight + maxHealthyWeight) / 2 * 10).roundToDouble() /
         10;
   }

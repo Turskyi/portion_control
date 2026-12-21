@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_translate/flutter_translate.dart';
+import 'package:portion_control/domain/enums/gender.dart';
 import 'package:portion_control/domain/models/bmi_category.dart';
 import 'package:portion_control/ui/home/widgets/midpoint_shimmer_text.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -8,6 +9,8 @@ class HealthyWeightRecommendations extends StatelessWidget {
   const HealthyWeightRecommendations({
     required this.height,
     required this.weight,
+    this.ageInYears,
+    this.gender,
     super.key,
   });
 
@@ -17,16 +20,29 @@ class HealthyWeightRecommendations extends StatelessWidget {
   /// in kg
   final double weight;
 
+  final int? ageInYears;
+  final Gender? gender;
+
   @override
   Widget build(BuildContext context) {
     // Calculate Body Mass Index (BMI).
     final double heightInMeters = height / 100;
     final double bmi = weight / (heightInMeters * heightInMeters);
 
-    // Calculate healthy weight range (BMI 18.5–24.9).
-    final (double minHealthyWeight, double maxHealthyWeight) =
-        BmiCategory.healthyWeightRange(height);
-    final double midpointWeight = BmiCategory.midpointWeight(height);
+    // Calculate healthy weight range.
+    final (
+      double minHealthyWeight,
+      double maxHealthyWeight,
+    ) = BmiCategory.healthyWeightRange(
+      height,
+      ageInYears: ageInYears,
+      gender: gender,
+    );
+    final double midpointWeight = BmiCategory.midpointWeight(
+      height,
+      ageInYears: ageInYears,
+      gender: gender,
+    );
 
     final TextTheme textTheme = Theme.of(context).textTheme;
     final String kgSuffix = translate('healthy_weight.kg_suffix');
@@ -38,6 +54,8 @@ class HealthyWeightRecommendations extends StatelessWidget {
     final BmiCategory category = BmiCategory.fromWeightAndHeight(
       weightKg: weight,
       heightCm: height,
+      ageInYears: ageInYears,
+      gender: gender,
     );
 
     return Row(

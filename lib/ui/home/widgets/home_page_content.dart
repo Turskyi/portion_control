@@ -178,6 +178,8 @@ class _HomePageContentState extends State<HomePageContent> {
                 HealthyWeightRecommendations(
                   height: height,
                   weight: weight,
+                  ageInYears: state.age,
+                  gender: state.gender,
                 ),
               if (state is BodyWeightSubmittedState)
                 Row(

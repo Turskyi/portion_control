@@ -111,7 +111,8 @@
     "body_weight_too_low": "Body weight should not be below {minBodyWeight} kg.",
     "failed_to_submit_body_weight": "Failed to submit body weight: {errorDetails}.",
     "invalid_height": "Invalid height format",
-    "invalid_food_weight": "Invalid food weight"
+    "invalid_food_weight": "Invalid food weight",
+    "gender_required_for_minors": "Please select Male or Female for users under 18 years old."
   },
   "about_us": {
     "title": "About Us",
@@ -200,7 +201,15 @@
     "bmi_source_who_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
     "bmi_source_cdc": "CDC - About Adult BMI",
     "bmi_source_cdc_url": "https://www.cdc.gov/healthyweight/assessing/bmi/adult_bmi/index.html",
-    "midpoint_prefix": "Midpoint: "
+    "midpoint_prefix": "Midpoint: ",
+    "user_details_info_tooltip": "Calculation and gender information",
+    "user_details_info_title": "How Healthy Weight & Gender are Used",
+    "user_details_info_description": "• Adults (18+):\nCalculated using height and weight only:\nHealthy Weight = 18.5 to 24.9 × Height(m)²\nGender is saved in your profile, but is not used in the adult formula.\n\n• Children & Teens (2–17):\nCalculated using age, height, and biological sex:\n1. Male uses the CDC/WHO Boys' growth chart; Female uses the Girls' growth chart.\n2. The chart provides the minimum and maximum recommended healthy BMI for their exact age and sex.\n3. Healthy Weight = [Minimum Healthy BMI from chart × Height(m)², Maximum Healthy BMI from chart × Height(m)²].",
+    "growth_chart_expansion_title": "View CDC/WHO Pediatric Growth Chart Data",
+    "growth_chart_col_age": "Age",
+    "growth_chart_col_boys": "Boys (Min – Max BMI)",
+    "growth_chart_col_girls": "Girls (Min – Max BMI)",
+    "growth_chart_years_old_suffix": "y/o"
   },
   "home_page": {
     "enter_weight_instruction": "👉 Enter weight before your first meal.",

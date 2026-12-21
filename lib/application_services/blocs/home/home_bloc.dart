@@ -520,6 +520,26 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         return;
       }
 
+      if (dateOfBirth != null &&
+          state.userDetails.age < 18 &&
+          !gender.isMaleOrFemale) {
+        emit(
+          GenderError(
+            errorMessage: translate('error.gender_required_for_minors'),
+            bodyWeight: state.bodyWeight,
+            userDetails: state.userDetails,
+            bodyWeightEntries: state.bodyWeightEntries,
+            foodEntries: state.foodEntries,
+            yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+            language: language,
+            date: state.date,
+            hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            portionControl: state.portionControl,
+          ),
+        );
+        return;
+      }
+
       try {
         // Insert into the data store.
         final bool isDetailsSaved = await _userPreferencesRepository

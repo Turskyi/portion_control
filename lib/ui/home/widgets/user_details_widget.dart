@@ -9,6 +9,7 @@ import 'package:portion_control/res/constants/date_constants.dart'
     as date_constants;
 import 'package:portion_control/ui/home/widgets/gender_selection_widget.dart';
 import 'package:portion_control/ui/home/widgets/submit_edit_details_button.dart';
+import 'package:portion_control/ui/home/widgets/user_details_info_dialog.dart';
 import 'package:portion_control/ui/widgets/input_row.dart';
 
 class UserDetailsWidget extends StatefulWidget {
@@ -52,6 +53,13 @@ class _UserDetailsWidgetState extends State<UserDetailsWidget> {
                     fontSize: textTheme.titleLarge?.fontSize,
                     fontWeight: FontWeight.bold,
                   ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.info_outline),
+                  tooltip: t('healthy_weight.user_details_info_tooltip'),
+                  onPressed: () {
+                    UserDetailsInfoDialog.show(context);
+                  },
                 ),
               ],
             ),

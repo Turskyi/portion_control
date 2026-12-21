@@ -111,7 +111,8 @@
     "body_weight_too_low": "Le poids corporel ne doit pas être inférieur à {minBodyWeight} kg.",
     "failed_to_submit_body_weight": "Échec de la soumission du poids corporel : {errorDetails}.",
     "invalid_height": "Format de taille invalide",
-    "invalid_food_weight": "Poids des aliments invalide"
+    "invalid_food_weight": "Poids des aliments invalide",
+    "gender_required_for_minors": "Veuillez sélectionner Homme ou Femme pour les utilisateurs de moins de 18 ans."
   },
   "about_us": {
     "title": "À propos de nous",
@@ -200,7 +201,15 @@
     "bmi_source_who_url": "https://www.who.int/fr/news-room/fact-sheets/detail/obesity-and-overweight",
     "bmi_source_cdc": "CDC - À propos de l'IMC adulte",
     "bmi_source_cdc_url": "https://www.cdc.gov/bmi/about/index.html",
-    "midpoint_prefix": "Point médian : "
+    "midpoint_prefix": "Point médian : ",
+    "user_details_info_tooltip": "Informations sur le calcul et le genre",
+    "user_details_info_title": "Comment le poids santé et le genre sont utilisés",
+    "user_details_info_description": "• Adultes (18+) :\nCalculé uniquement avec la taille et le poids :\nPoids santé = 18,5 à 24,9 × Taille(m)²\nLe genre est enregistré dans votre profil, mais n'est pas utilisé dans la formule adulte.\n\n• Enfants et adolescents (2–17) :\nCalculé selon l'âge, la taille et le sexe biologique :\n1. Homme utilise la courbe de croissance CDC/OMS des garçons ; Femme utilise celle des filles.\n2. La courbe indique l'IMC minimum et maximum recommandé pour leur âge et leur sexe exacts.\n3. Poids santé = [IMC Santé Minimum de la courbe × Taille(m)², IMC Santé Maximum de la courbe × Taille(m)²].",
+    "growth_chart_expansion_title": "Voir les données de la courbe de croissance CDC/OMS",
+    "growth_chart_col_age": "Âge",
+    "growth_chart_col_boys": "Garçons (IMC Min – Max)",
+    "growth_chart_col_girls": "Filles (IMC Min – Max)",
+    "growth_chart_years_old_suffix": "ans"
   },
   "home_page": {
     "enter_weight_instruction": "👉 Entrez le poids avant votre premier repas.",
