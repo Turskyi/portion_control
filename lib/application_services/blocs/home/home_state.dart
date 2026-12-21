@@ -173,7 +173,11 @@ sealed class HomeState {
   bool get hasValidHeightForMidpoint => heightInCm > constants.kMinUserHeight;
 
   double get midpointWeight => hasValidHeightForMidpoint
-      ? BmiCategory.midpointWeight(heightInCm)
+      ? BmiCategory.midpointWeight(
+          heightInCm,
+          ageInYears: age,
+          gender: gender,
+        )
       : bodyWeight;
 
   bool get isWeightAboveMidpoint => isWeightAboveMidpointFor(bodyWeight);
@@ -191,19 +195,25 @@ sealed class HomeState {
   }
 
   bool isWeightAboveHealthyFor(double bodyWeight) {
-    final double heightInMeters = heightInCm / 100;
-    if (heightInMeters == 0) return false;
-    final double bmi = bodyWeight / (heightInMeters * heightInMeters);
-    return bmi > constants.kMaxHealthyBmi;
+    if (heightInCm == 0) return false;
+    final (double _, double maxHealthyWeight) = BmiCategory.healthyWeightRange(
+      heightInCm,
+      ageInYears: age,
+      gender: gender,
+    );
+    return bodyWeight > maxHealthyWeight;
   }
 
   bool get isWeightBelowHealthy => isWeightBelowHealthyFor(bodyWeight);
 
   bool isWeightBelowHealthyFor(double bodyWeight) {
-    final double heightInMeters = heightInCm / 100;
-    if (heightInMeters == 0) return false;
-    final double bmi = bodyWeight / (heightInMeters * heightInMeters);
-    return bmi < constants.kMinHealthyBmi;
+    if (heightInCm == 0) return false;
+    final (double minHealthyWeight, double _) = BmiCategory.healthyWeightRange(
+      heightInCm,
+      ageInYears: age,
+      gender: gender,
+    );
+    return bodyWeight < minHealthyWeight;
   }
 
   bool get isWeightNotSubmitted {
