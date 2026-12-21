@@ -43,7 +43,7 @@ dependencies:
   home_widget: ^0.11.0
   in_app_update: ^5.0.0
   intl: ^0.20.3
-  meta: any
+  meta: ^1.19.0
   mockito: ^5.9.1
   mocktail: ^1.0.5
   nested: ^1.0.0
@@ -70,3 +70,6 @@ flutter:
   assets:
     - assets/i18n/
     - assets/images/
+
+dependency_overrides:
+  html: 0.15.4
