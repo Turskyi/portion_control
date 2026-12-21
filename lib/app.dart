@@ -49,7 +49,9 @@ class App extends StatelessWidget {
               themeMode: state.themeMode,
               theme: ThemeData(
                 brightness: Brightness.light,
-                textTheme: GoogleFonts.comfortaaTextTheme(),
+                textTheme: ThemeData.light().textTheme.apply(
+                  fontFamily: GoogleFonts.comfortaa().fontFamily,
+                ),
                 colorScheme: ColorScheme.fromSeed(
                   // Seed color for the palette.
                   seedColor: const Color(0xFFE99CBF),
@@ -71,8 +73,8 @@ class App extends StatelessWidget {
               ),
               darkTheme: ThemeData(
                 brightness: Brightness.dark,
-                textTheme: GoogleFonts.comfortaaTextTheme(
-                  ThemeData.dark().textTheme,
+                textTheme: ThemeData.dark().textTheme.apply(
+                  fontFamily: GoogleFonts.comfortaa().fontFamily,
                 ),
                 colorScheme: ColorScheme.fromSeed(
                   seedColor: const Color(0xFFE99CBF),
