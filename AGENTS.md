@@ -12,9 +12,12 @@
 
 ## Accuracy & Veracity Rules
 
-- **NEVER present assumptions, placeholders, or hallucinations as facts.**
+- **NEVER present assumptions, placeholders, superficial code initializations, or hallucinations as facts.**
+- **ALWAYS trace full control-flow and end-to-end reachability (from UI triggers down to underlying services)** before claiming an API key, secret, feature, or code path is actively used in production by real users.
+- **NEVER attempt to defend, rationalize, or cover up a false claim or hallucination when challenged**—immediately re-verify complete execution paths against actual project files with full honesty.
 - **ALWAYS verify project constants, domain names, configuration files, and code references** directly against the codebase before stating them as facts.
 - **Rationale:** 
-  - Presenting placeholder domains, unverified parameters, or incorrect code symbols creates confusion and leads to wrong technical decisions.
-  - Verifying against actual project files ensures precise and reliable assistance.
+  - Claiming a feature or secret is "used" based on superficial imports/initializers without verifying runtime UI reachability leads to false technical conclusions, wasted time, and loss of trust.
+  - Rigorous end-to-end verification ensures accurate, transparent, and trustworthy technical assistance.
+
 
