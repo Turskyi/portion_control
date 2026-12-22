@@ -127,6 +127,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
       final BodyWeight todayBodyWeightEntry = await _bodyWeightRepository
@@ -143,6 +144,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
       final double totalConsumedYesterday = await _foodWeightRepository
@@ -159,6 +161,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
       try {
@@ -229,6 +232,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               date: now,
               hasWeightIncreaseProof: hasWeightIncreaseProof,
               portionControl: portionControl,
+              isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
             ),
           );
         } else if (todayBodyWeight > constants.kMinBodyWeight) {
@@ -247,6 +251,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: now,
                 hasWeightIncreaseProof: hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
               ),
             );
           } else {
@@ -262,6 +267,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: now,
                 hasWeightIncreaseProof: hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
               ),
             );
           }
@@ -280,6 +286,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               language: language,
               date: now,
               hasWeightIncreaseProof: hasWeightIncreaseProof,
+              isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
             ),
           );
         }
@@ -297,6 +304,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             language: language,
             date: now,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -338,6 +346,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -353,6 +362,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -376,6 +386,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -391,6 +402,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -410,6 +422,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -454,6 +467,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -477,6 +491,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -499,6 +514,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -514,6 +530,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -551,6 +568,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -567,6 +585,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -603,6 +622,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
         // Exit early if height validation fails.
@@ -624,6 +644,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
         return;
@@ -656,6 +677,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: state.date,
                 hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed:
+                    state.isLocalStorageNoticeDismissed,
               ),
             );
           } else {
@@ -670,6 +693,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 hasWeightIncreaseProof: state.hasWeightIncreaseProof,
                 portionControl: state.portionControl,
                 yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+                isLocalStorageNoticeDismissed:
+                    state.isLocalStorageNoticeDismissed,
               ),
             );
           }
@@ -686,6 +711,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               date: state.date,
               hasWeightIncreaseProof: state.hasWeightIncreaseProof,
               portionControl: state.portionControl,
+              isLocalStorageNoticeDismissed:
+                  state.isLocalStorageNoticeDismissed,
             ),
           );
         }
@@ -707,6 +734,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -728,6 +756,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -772,6 +801,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               date: now,
               hasWeightIncreaseProof: state.hasWeightIncreaseProof,
               portionControl: state.portionControl,
+              isLocalStorageNoticeDismissed:
+                  state.isLocalStorageNoticeDismissed,
             ),
           );
         } else {
@@ -855,6 +886,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               language: language,
               date: state.date,
               hasWeightIncreaseProof: hasWeightIncreaseProof,
+              isLocalStorageNoticeDismissed:
+                  state.isLocalStorageNoticeDismissed,
             ),
           );
         }
@@ -877,6 +910,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -901,6 +935,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -938,6 +973,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             language: language,
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       } catch (error, stackTrace) {
@@ -959,6 +995,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             language: language,
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -976,6 +1013,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -1009,6 +1047,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: state.date,
                 hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed:
+                    state.isLocalStorageNoticeDismissed,
               ),
             );
           });
@@ -1028,6 +1068,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -1052,6 +1093,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1072,6 +1114,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
         yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1096,6 +1139,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         language: language,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1118,6 +1162,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: false,
           portionControl: 0,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } catch (error) {
@@ -1133,6 +1178,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -1157,6 +1203,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } catch (error) {
@@ -1172,6 +1219,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -1254,6 +1302,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         language: language,
         date: now,
         hasWeightIncreaseProof: hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1275,6 +1324,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         language: language,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1315,6 +1365,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         portionControl: state.portionControl,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
     final UserFeedback feedback = event.feedback;
@@ -1627,6 +1678,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           bodyWeightEntries: state.bodyWeightEntries,
           foodEntries: state.foodEntries,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
       add(const LoadEntries());
