@@ -6,12 +6,14 @@ class UserDetails {
     required this.heightInCm,
     required this.gender,
     required this.dateOfBirth,
+    this.heightRecordPhotoPath,
   });
 
   const UserDetails.empty()
     : heightInCm = 0,
       dateOfBirth = null,
-      gender = Gender.preferNotToSay;
+      gender = Gender.preferNotToSay,
+      heightRecordPhotoPath = null;
 
   /// Creates a [UserDetails] object from a [Map].
   factory UserDetails.fromMap(Map<String, Object?> map) {
@@ -25,6 +27,7 @@ class UserDetails {
       gender: (map['gender'] is String)
           ? Gender.fromString(map['gender'] as String)
           : Gender.preferNotToSay,
+      heightRecordPhotoPath: map['heightRecordPhotoPath'] as String?,
     );
   }
 
@@ -32,12 +35,14 @@ class UserDetails {
   final double heightInCm;
   final DateTime? dateOfBirth;
   final Gender gender;
+  final String? heightRecordPhotoPath;
 
   bool get isEmpty {
     return heightInCm == 0 &&
         age == 0 &&
         gender == Gender.preferNotToSay &&
-        dateOfBirth == null;
+        dateOfBirth == null &&
+        (heightRecordPhotoPath == null || heightRecordPhotoPath!.isEmpty);
   }
 
   bool get isNotEmpty => !isEmpty;
@@ -65,6 +70,7 @@ class UserDetails {
       'height': heightInCm,
       'dateOfBirth': dateOfBirth?.toIso8601String(),
       'gender': gender.translationKey,
+      'heightRecordPhotoPath': heightRecordPhotoPath,
     };
   }
 
@@ -76,7 +82,8 @@ class UserDetails {
           'height: $heightInCm, '
           'dateOfBirth: ${dateOfBirth?.toIso8601String()}, '
           'age: $age, '
-          'gender: ${gender.displayName},'
+          'gender: ${gender.displayName}, '
+          'heightRecordPhotoPath: $heightRecordPhotoPath'
           ')';
     } else {
       return super.toString();
@@ -88,11 +95,17 @@ class UserDetails {
     double? heightInCm,
     DateTime? dateOfBirth,
     Gender? gender,
+    Object? heightRecordPhotoPath = _sentinel,
   }) {
     return UserDetails(
       heightInCm: heightInCm ?? this.heightInCm,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       gender: gender ?? this.gender,
+      heightRecordPhotoPath: heightRecordPhotoPath == _sentinel
+          ? this.heightRecordPhotoPath
+          : heightRecordPhotoPath as String?,
     );
   }
 }
+
+const Object _sentinel = Object();

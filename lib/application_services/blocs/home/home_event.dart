@@ -27,6 +27,16 @@ final class UpdateGender extends HomeEvent {
   final Gender gender;
 }
 
+final class UpdateHeightRecordPhoto extends HomeEvent {
+  const UpdateHeightRecordPhoto(this.path);
+
+  final String path;
+}
+
+final class RemoveHeightRecordPhoto extends HomeEvent {
+  const RemoveHeightRecordPhoto();
+}
+
 final class UpdateBodyWeight extends HomeEvent {
   const UpdateBodyWeight(this.bodyWeight);
 

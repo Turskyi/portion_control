@@ -10,6 +10,7 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:portion_control/domain/enums/feedback_rating.dart';
 import 'package:portion_control/domain/enums/feedback_type.dart';
 import 'package:portion_control/domain/enums/gender.dart';
@@ -55,6 +56,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<UpdateHeight>(_updateHeight);
     on<UpdateDateOfBirth>(_updateDateOfBirth);
     on<UpdateGender>(_updateGender);
+    on<UpdateHeightRecordPhoto>(_updateHeightRecordPhoto);
+    on<RemoveHeightRecordPhoto>(_removeHeightRecordPhoto);
     on<SubmitDetails>(_submitDetails);
     on<EditDetails>(_setDetailsToEditMode);
     on<SubmitBodyWeight>(_submitBodyWeight);
@@ -385,6 +388,73 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         foodEntries: state.foodEntries,
         yesterdayConsumedTotal: state.yesterdayConsumedTotal,
         language: language,
+        date: state.date,
+        hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        portionControl: state.portionControl,
+      ),
+    );
+  }
+
+  FutureOr<void> _updateHeightRecordPhoto(
+    UpdateHeightRecordPhoto event,
+    Emitter<HomeState> emit,
+  ) async {
+    final String sourcePath = event.path;
+    String finalPath = sourcePath;
+    try {
+      final Directory appDir = await getApplicationDocumentsDirectory();
+      final Directory photosDir = Directory('${appDir.path}/height_records');
+      if (!await photosDir.exists()) {
+        await photosDir.create(recursive: true);
+      }
+      final String extension = sourcePath.contains('.')
+          ? sourcePath.substring(sourcePath.lastIndexOf('.'))
+          : '.jpg';
+      final String fileName =
+          'height_record_${DateTime.now().millisecondsSinceEpoch}$extension';
+      final File savedFile = await File(
+        sourcePath,
+      ).copy('${photosDir.path}/$fileName');
+      finalPath = savedFile.path;
+    } catch (e) {
+      debugPrint('Error saving height record photo copy: $e');
+    }
+
+    await _userPreferencesRepository.saveHeightRecordPhotoPath(finalPath);
+    final UserDetails updatedDetails = state.userDetails.copyWith(
+      heightRecordPhotoPath: finalPath,
+    );
+    emit(
+      DetailsUpdateState(
+        userDetails: updatedDetails,
+        bodyWeight: state.bodyWeight,
+        bodyWeightEntries: state.bodyWeightEntries,
+        foodEntries: state.foodEntries,
+        yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+        language: state.language,
+        date: state.date,
+        hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        portionControl: state.portionControl,
+      ),
+    );
+  }
+
+  FutureOr<void> _removeHeightRecordPhoto(
+    RemoveHeightRecordPhoto event,
+    Emitter<HomeState> emit,
+  ) async {
+    await _userPreferencesRepository.deleteHeightRecordPhotoPath();
+    final UserDetails updatedDetails = state.userDetails.copyWith(
+      heightRecordPhotoPath: null,
+    );
+    emit(
+      DetailsUpdateState(
+        userDetails: updatedDetails,
+        bodyWeight: state.bodyWeight,
+        bodyWeightEntries: state.bodyWeightEntries,
+        foodEntries: state.foodEntries,
+        yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+        language: state.language,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,

@@ -8,6 +8,7 @@ import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/res/constants/date_constants.dart'
     as date_constants;
 import 'package:portion_control/ui/home/widgets/gender_selection_widget.dart';
+import 'package:portion_control/ui/home/widgets/height_record_dialog.dart';
 import 'package:portion_control/ui/home/widgets/submit_edit_details_button.dart';
 import 'package:portion_control/ui/home/widgets/user_details_info_dialog.dart';
 import 'package:portion_control/ui/widgets/input_row.dart';
@@ -114,25 +115,7 @@ class _UserDetailsWidgetState extends State<UserDetailsWidget> {
   }
 
   Future<void> _showHeightHintDialog() {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            translate('user_details_widget.label_height'),
-          ),
-          content: Text(
-            translate('user_details_widget.height_hint'),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: Navigator.of(context).pop,
-              child: Text(translate('button.ok')),
-            ),
-          ],
-        );
-      },
-    );
+    return HeightRecordDialog.show(context);
   }
 
   Future<void> _pickDate({

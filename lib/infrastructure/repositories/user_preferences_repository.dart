@@ -21,6 +21,18 @@ class UserPreferencesRepository implements IUserPreferencesRepository {
   @override
   String? getGender() => _localDataSource.getGender();
 
+  @override
+  String? getHeightRecordPhotoPath() =>
+      _localDataSource.getHeightRecordPhotoPath();
+
+  @override
+  Future<bool> saveHeightRecordPhotoPath(String path) =>
+      _localDataSource.saveHeightRecordPhotoPath(path);
+
+  @override
+  Future<bool> deleteHeightRecordPhotoPath() =>
+      _localDataSource.deleteHeightRecordPhotoPath();
+
   /// Get Date of Birth from SharedPreferences.
   @override
   DateTime? getDateOfBirth() => _localDataSource.getDateOfBirth();
@@ -39,6 +51,7 @@ class UserPreferencesRepository implements IUserPreferencesRepository {
     final double? height = getHeight();
     final DateTime? dateOfBirth = getDateOfBirth();
     final String? gender = getGender();
+    final String? photoPath = getHeightRecordPhotoPath();
 
     return UserDetails(
       heightInCm: height ?? 0,
@@ -46,6 +59,7 @@ class UserPreferencesRepository implements IUserPreferencesRepository {
       gender: gender != null
           ? Gender.fromString(gender)
           : Gender.preferNotToSay,
+      heightRecordPhotoPath: photoPath,
     );
   }
 

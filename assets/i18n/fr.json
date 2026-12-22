@@ -311,7 +311,12 @@
     "label_date_of_birth": "Date de naissance",
     "label_height": "Taille",
     "unit_cm": "cm",
-    "height_hint": "La taille affecte les calculs.\nUtilisez votre valeur mesurée la plus récente si possible."
+    "height_hint": "La taille affecte les calculs.\nUtilisez votre valeur mesurée la plus récente si possible.",
+    "height_record_recommendation": "Nous vous recommandons de télécharger une photo de votre dossier officiel indiquant la valeur mesurée.",
+    "button_select_photo": "Sélectionner une photo depuis la galerie",
+    "title_most_recent_record": "Votre enregistrement le plus récent",
+    "button_replace_photo": "Remplacer la photo",
+    "button_remove_photo": "Supprimer la photo"
   },
   "hint": {
     "enter_food_weight": "Entrer le poids des aliments"

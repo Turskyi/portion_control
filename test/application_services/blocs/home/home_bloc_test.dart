@@ -483,5 +483,51 @@ void main() {
         );
       },
     );
+
+    test(
+      'emits DetailsUpdateState with updated heightRecordPhotoPath on '
+      'UpdateHeightRecordPhoto',
+      () async {
+        when(
+          () => mockUserPreferencesRepository.saveHeightRecordPhotoPath(any()),
+        ).thenAnswer((_) async => true);
+
+        homeBloc.add(const UpdateHeightRecordPhoto('/path/to/photo.jpg'));
+
+        await expectLater(
+          homeBloc.stream,
+          emitsThrough(
+            isA<DetailsUpdateState>().having(
+              (DetailsUpdateState s) => s.userDetails.heightRecordPhotoPath,
+              'heightRecordPhotoPath',
+              isNotNull,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'emits DetailsUpdateState with null heightRecordPhotoPath on '
+      'RemoveHeightRecordPhoto',
+      () async {
+        when(
+          () => mockUserPreferencesRepository.deleteHeightRecordPhotoPath(),
+        ).thenAnswer((_) async => true);
+
+        homeBloc.add(const RemoveHeightRecordPhoto());
+
+        await expectLater(
+          homeBloc.stream,
+          emitsThrough(
+            isA<DetailsUpdateState>().having(
+              (DetailsUpdateState s) => s.userDetails.heightRecordPhotoPath,
+              'heightRecordPhotoPath',
+              isNull,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

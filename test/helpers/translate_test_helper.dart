@@ -195,6 +195,19 @@ const Map<String, Object?> _enTestTranslations = <String, Object?>{
   'user_details_widget': <String, String>{
     'title_your_details': 'Your Details',
     'title_enter_your_details': 'Enter Your Details',
+    'label_date_of_birth': 'Date of Birth',
+    'label_height': 'Height',
+    'unit_cm': 'cm',
+    'height_hint':
+        'Height affects calculations.\n'
+        'Use your most recent measured value if possible.',
+    'height_record_recommendation':
+        'We recommend uploading a photo of your official record, '
+        'with actual number.',
+    'button_select_photo': 'Select Photo from Gallery',
+    'title_most_recent_record': 'Your most recent record',
+    'button_replace_photo': 'Replace Photo',
+    'button_remove_photo': 'Remove Photo',
   },
   'legal_and_app_info_title': '📄 Legal & App Info',
   'developer': 'Developer',
