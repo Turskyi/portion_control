@@ -5,7 +5,6 @@ import 'package:bloc/bloc.dart';
 import 'package:feedback/feedback.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:flutter_translate/flutter_translate.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart' as path;
@@ -13,11 +12,9 @@ import 'package:portion_control/domain/enums/feedback_rating.dart';
 import 'package:portion_control/domain/enums/feedback_submission_type.dart';
 import 'package:portion_control/domain/enums/feedback_type.dart';
 import 'package:portion_control/domain/enums/language.dart';
-import 'package:portion_control/domain/models/exceptions/email_launch_exception.dart';
 import 'package:portion_control/domain/services/repositories/i_settings_repository.dart';
 import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/services/feedback_email_service.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 part 'settings_event.dart';
 part 'settings_state.dart';
@@ -151,70 +148,22 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           )
           ..writeln();
 
-        if (event.submissionType.isAutomatic) {
+        try {
+          final String screenshotFilePath = feedback.screenshot.isNotEmpty
+              ? await _writeImageToStorage(feedback.screenshot)
+              : '';
+
           await _feedbackEmailService.sendFeedbackEmail(
             subject:
                 '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
             text: feedbackBody.toString(),
+            attachmentPath: screenshotFilePath,
           );
-        } else if (kIsWeb || Platform.isMacOS) {
-          final Uri emailLaunchUri = Uri(
-            scheme: constants.kMailToScheme,
-            path: constants.kSupportEmail,
-            queryParameters: <String, Object?>{
-              constants.kSubjectParameter:
-                  '${translate('feedback.app_feedback')}: '
-                  '${packageInfo.appName}',
-              constants.kBodyParameter: feedbackBody.toString(),
-            },
+        } catch (e, stackTrace) {
+          debugPrint(
+            'Warning: an error occurred in $runtimeType while sending '
+            'feedback: $e;\nStackTrace: $stackTrace',
           );
-          try {
-            if (await canLaunchUrl(emailLaunchUri)) {
-              await launchUrl(emailLaunchUri);
-              debugPrint(
-                'Feedback email launched successfully via url_launcher.',
-              );
-            } else {
-              throw const EmailLaunchException('error.launch_email_failed');
-            }
-          } catch (urlLauncherError, urlLauncherStackTrace) {
-            final String urlLauncherErrorMessage =
-                'Error launching email via url_launcher: $urlLauncherError';
-            debugPrint(
-              '$urlLauncherErrorMessage\nStackTrace: $urlLauncherStackTrace',
-            );
-
-            final String errorMessage = translate('error.launch_email_failed');
-
-            emit(
-              SettingsError(
-                errorMessage: errorMessage,
-                language: state.language,
-                themeMode: state.themeMode,
-                isOnboardingCompleted: state.isOnboardingCompleted,
-                version: state.version,
-              ),
-            );
-          }
-        } else {
-          final String screenshotFilePath = await _writeImageToStorage(
-            feedback.screenshot,
-          );
-          final Email email = Email(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            body: feedbackBody.toString(),
-            recipients: <String>[constants.kSupportEmail],
-            attachmentPaths: <String>[screenshotFilePath],
-          );
-          try {
-            await FlutterEmailSender.send(email);
-          } catch (e, stackTrace) {
-            debugPrint(
-              'Warning: an error occurred in $this: $e;\n'
-              'StackTrace: $stackTrace',
-            );
-          }
         }
 
         emit(

@@ -1345,31 +1345,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         );
 
       try {
-        if (kIsWeb) {
-          // Handle email sending on the web using a `mailto` link.
-          final Uri emailLaunchUri = Uri(
-            scheme: constants.kMailToScheme,
-            path: constants.kSupportEmail,
-            queryParameters: <String, String>{
-              constants.kSubjectParameter:
-                  '${translate('feedback.appFeedback')}: '
-                  '${packageInfo.appName}',
-              constants.kBodyParameter: feedbackBody.toString(),
-            },
-          );
+        final String screenshotFilePath = feedback.screenshot.isNotEmpty
+            ? await _writeImageToStorage(feedback.screenshot)
+            : '';
 
-          if (await canLaunchUrl(emailLaunchUri)) {
-            await launchUrl(emailLaunchUri);
-          } else {
-            add(ErrorEvent(translate('error.unexpectedError')));
-          }
-        } else {
-          await _feedbackEmailService.sendFeedbackEmail(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            text: feedbackBody.toString(),
-          );
-        }
+        await _feedbackEmailService.sendFeedbackEmail(
+          subject:
+              '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
+          text: feedbackBody.toString(),
+          attachmentPath: screenshotFilePath,
+        );
       } catch (error, stackTrace) {
         debugPrint(
           'Error in $runtimeType in `onError`: $error.\n'
@@ -1646,5 +1631,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       );
       add(const LoadEntries());
     }
+  }
+
+  Future<String> _writeImageToStorage(Uint8List feedbackScreenshot) async {
+    final Directory output = await getTemporaryDirectory();
+    final String screenshotFilePath =
+        '${output.path}/${constants.kFeedbackScreenshotFileName}';
+    final File screenshotFile = File(screenshotFilePath);
+    await screenshotFile.writeAsBytes(feedbackScreenshot);
+    return screenshotFilePath;
   }
 }

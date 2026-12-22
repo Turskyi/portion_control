@@ -95,6 +95,7 @@ void main() {
       () => mockFeedbackEmailService.sendFeedbackEmail(
         subject: any(named: 'subject'),
         text: any(named: 'text'),
+        attachmentPath: any(named: 'attachmentPath'),
       ),
     ).thenAnswer((_) async {});
 

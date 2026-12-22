@@ -2,7 +2,6 @@ const String kCompanyDomain = 'portioncontrol.ca';
 const String kBaseUrl = 'https://$kCompanyDomain';
 const String kUkrainianWebVersion = 'https://uk.$kCompanyDomain';
 const String kFrenchWebVersion = 'https://fr.$kCompanyDomain';
-const String kResendEmailDomain = kCompanyDomain;
 const String kSupportEmailPrefix = 'support@';
 const String kSupportEmail = '$kSupportEmailPrefix$kCompanyDomain';
 const String kAppName = 'Portion Control';
@@ -131,7 +130,7 @@ const double kMidpointBuffer = 0.5;
 
 const String kDoNotReplySenderName = 'Do Not Reply';
 const String kFeedbackEmailSender =
-    '$kDoNotReplySenderName $kAppName <no-reply@$kResendEmailDomain>';
+    '$kDoNotReplySenderName $kAppName <no-reply@$kCompanyDomain>';
 const String kFeedbackScreenshotFileName = 'feedback.png';
 const double kHorizontalIndent = 12.0;
 

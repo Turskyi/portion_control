@@ -5,7 +5,6 @@ import 'package:bloc/bloc.dart';
 import 'package:feedback/feedback.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:flutter_translate/flutter_translate.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,7 +15,6 @@ import 'package:portion_control/domain/enums/feedback_submission_type.dart';
 import 'package:portion_control/domain/enums/feedback_type.dart';
 import 'package:portion_control/domain/enums/language.dart';
 import 'package:portion_control/domain/models/body_weight.dart';
-import 'package:portion_control/domain/models/exceptions/email_launch_exception.dart';
 import 'package:portion_control/domain/models/food_weight.dart';
 import 'package:portion_control/domain/models/portion_control_summary.dart';
 import 'package:portion_control/domain/models/user_details.dart';
@@ -175,65 +173,16 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
       feedbackBody.writeln();
 
       try {
-        if (event.submissionType.isAutomatic) {
-          await _feedbackEmailService.sendFeedbackEmail(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            text: feedbackBody.toString(),
-          );
-        } else if (kIsWeb || Platform.isMacOS) {
-          // Handle email sending on the web and MacOS using a `mailto` link.
-          final Uri emailLaunchUri = Uri(
-            scheme: constants.kMailToScheme,
-            path: constants.kSupportEmail,
-            queryParameters: <String, String>{
-              constants.kSubjectParameter:
-                  '${translate('feedback.app_feedback')}: '
-                  '${packageInfo.appName}',
-              constants.kBodyParameter: feedbackBody.toString(),
-            },
-          );
+        final String screenshotFilePath = feedback.screenshot.isNotEmpty
+            ? await _writeImageToStorage(feedback.screenshot)
+            : '';
 
-          try {
-            if (await canLaunchUrl(emailLaunchUri)) {
-              await launchUrl(emailLaunchUri);
-              debugPrint(
-                'Menu Feedback email launched successfully via url_launcher.',
-              );
-            } else {
-              throw const EmailLaunchException('error.launch_email_failed');
-            }
-          } catch (urlLauncherError, urlLauncherStackTrace) {
-            final String urlLauncherErrorMessage =
-                'Error launching email via url_launcher: $urlLauncherError';
-            debugPrint(
-              '$urlLauncherErrorMessage\nStackTrace: $urlLauncherStackTrace',
-            );
-
-            final String errorMessage = translate('error.launch_email_failed');
-
-            add(MenuErrorEvent(errorMessage));
-          }
-        } else {
-          final String screenshotFilePath = await _writeImageToStorage(
-            feedback.screenshot,
-          );
-          final Email email = Email(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            body: feedbackBody.toString(),
-            recipients: <String>[constants.kSupportEmail],
-            attachmentPaths: <String>[screenshotFilePath],
-          );
-          try {
-            await FlutterEmailSender.send(email);
-          } catch (e, stackTrace) {
-            debugPrint(
-              'Warning: an error occurred in $this: $e;\n'
-              'StackTrace: $stackTrace',
-            );
-          }
-        }
+        await _feedbackEmailService.sendFeedbackEmail(
+          subject:
+              '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
+          text: feedbackBody.toString(),
+          attachmentPath: screenshotFilePath,
+        );
         emit(
           MenuFeedbackSent(
             language: state.language,

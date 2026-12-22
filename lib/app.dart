@@ -6,11 +6,9 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:portion_control/application_services/blocs/menu/menu_bloc.dart';
 import 'package:portion_control/di/dependencies_scope.dart';
-import 'package:portion_control/env/env.dart';
 import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/res/resources.dart';
 import 'package:portion_control/router/navigator.dart';
-import 'package:resend/resend.dart';
 
 class App extends StatelessWidget {
   const App({
@@ -22,7 +20,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Resend(apiKey: Env.resendApiKey);
     final LocalizationDelegate localizationDelegate = LocalizedApp.of(
       context,
     ).delegate;

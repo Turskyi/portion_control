@@ -305,22 +305,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.3.1"
-  envied:
-    dependency: "direct main"
-    description:
-      name: envied
-      sha256: c4e4145a75c44676825e2d18eee1c7d1532766c156fcc6794efb03a0dfd4b5c8
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.3.11"
-  envied_generator:
-    dependency: "direct dev"
-    description:
-      name: envied_generator
-      sha256: d1b8dc4867f5939d998174a9c3b9cd8c7a74426a525dd9ecfe4515d37c77bf57
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.3.11"
   equatable:
     dependency: "direct main"
     description:
@@ -1134,14 +1118,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
-  resend:
-    dependency: "direct main"
-    description:
-      name: resend
-      sha256: "2e0532f29a057e8a8f643adb8fc3d882e836d316da07cba821d83da72889c1ab"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
   scratch_space:
     dependency: transitive
     description:
