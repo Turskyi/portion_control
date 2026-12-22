@@ -37,6 +37,16 @@ class LocalDataSource {
   static const String _weightReminderTimeKey = 'weight_reminder_time';
   static const String _themeModeKey = 'theme_mode';
   static const String _heightRecordPhotoPathKey = 'height_record_photo_path';
+  static const String _localStorageNoticeDismissedKey =
+      'local_storage_notice_dismissed';
+
+  bool isLocalStorageNoticeDismissed() {
+    return _preferences.getBool(_localStorageNoticeDismissedKey) ?? false;
+  }
+
+  Future<bool> saveLocalStorageNoticeDismissed() {
+    return _preferences.setBool(_localStorageNoticeDismissedKey, true);
+  }
 
   double? getHeight() => _preferences.getDouble(_heightKey);
 

@@ -50,9 +50,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControl: _userPreferencesRepository.getLastPortionControl(),
           date: DateTime.now(),
           userDetails: _userPreferencesRepository.getUserDetails(),
+          isLocalStorageNoticeDismissed: _userPreferencesRepository
+              .isLocalStorageNoticeDismissed(),
         ),
       ) {
     on<LoadEntries>(_loadEntries);
+    on<DismissLocalStorageNotice>(_dismissLocalStorageNotice);
     on<UpdateHeight>(_updateHeight);
     on<UpdateDateOfBirth>(_updateDateOfBirth);
     on<UpdateGender>(_updateGender);
@@ -89,6 +92,19 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   // Store the previous state.
   HomeState? _previousState;
 
+  Future<void> _dismissLocalStorageNotice(
+    DismissLocalStorageNotice event,
+    Emitter<HomeState> emit,
+  ) async {
+    await _userPreferencesRepository.saveLocalStorageNoticeDismissed();
+    final HomeState currentState = state;
+    if (currentState is HomeLoading) {
+      emit(currentState.copyWith(isLocalStorageNoticeDismissed: true));
+    } else if (currentState is HomeLoaded) {
+      emit(currentState.copyWith(isLocalStorageNoticeDismissed: true));
+    }
+  }
+
   FutureOr<void> _loadEntries(
     LoadEntries event,
     Emitter<HomeState> emit,
@@ -96,6 +112,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final UserDetails userDetails = _userPreferencesRepository.getUserDetails();
     final Language language = _userPreferencesRepository.getLanguage();
     final DateTime now = DateTime.now();
+    final bool isLocalStorageNoticeDismissed = _userPreferencesRepository
+        .isLocalStorageNoticeDismissed();
 
     if (userDetails.isNotEmpty) {
       emit(
@@ -294,6 +312,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
     }

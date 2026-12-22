@@ -155,4 +155,12 @@ class UserPreferencesRepository implements IUserPreferencesRepository {
 
   @override
   String getLanguageIsoCode() => _localDataSource.getLanguageIsoCode();
+
+  @override
+  bool isLocalStorageNoticeDismissed() =>
+      _localDataSource.isLocalStorageNoticeDismissed();
+
+  @override
+  Future<bool> saveLocalStorageNoticeDismissed() =>
+      _localDataSource.saveLocalStorageNoticeDismissed();
 }

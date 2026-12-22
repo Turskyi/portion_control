@@ -62,6 +62,12 @@ void main() {
       () => mockUserPreferencesRepository.isWeightReminderEnabled(),
     ).thenReturn(false);
     when(
+      () => mockUserPreferencesRepository.isLocalStorageNoticeDismissed(),
+    ).thenReturn(false);
+    when(
+      () => mockUserPreferencesRepository.saveLocalStorageNoticeDismissed(),
+    ).thenAnswer((_) async => true);
+    when(
       () => mockUserPreferencesRepository.savePortionControl(any()),
     ).thenAnswer((_) async => true);
 
@@ -527,6 +533,29 @@ void main() {
             ),
           ),
         );
+      },
+    );
+
+    test(
+      'emits state with isLocalStorageNoticeDismissed set to true on '
+      'DismissLocalStorageNotice',
+      () async {
+        homeBloc.add(const DismissLocalStorageNotice());
+
+        await expectLater(
+          homeBloc.stream,
+          emitsThrough(
+            isA<HomeState>().having(
+              (HomeState s) => s.isLocalStorageNoticeDismissed,
+              'isLocalStorageNoticeDismissed',
+              isTrue,
+            ),
+          ),
+        );
+
+        verify(
+          () => mockUserPreferencesRepository.saveLocalStorageNoticeDismissed(),
+        ).called(1);
       },
     );
   });

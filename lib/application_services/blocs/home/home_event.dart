@@ -131,3 +131,7 @@ final class CheckForUpdate extends HomeEvent {
 final class CheckDateChangeOnResume extends HomeEvent {
   const CheckDateChangeOnResume();
 }
+
+final class DismissLocalStorageNotice extends HomeEvent {
+  const DismissLocalStorageNotice();
+}

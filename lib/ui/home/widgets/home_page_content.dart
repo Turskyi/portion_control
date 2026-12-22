@@ -37,7 +37,6 @@ class _HomePageContentState extends State<HomePageContent> {
   bool _showConfetti = false;
   int _confettiBurstId = 0;
   Timer? _confettiHideTimer;
-  bool _isLocalStorageNoteDismissed = false;
 
   @override
   void didChangeDependencies() {
@@ -65,7 +64,7 @@ class _HomePageContentState extends State<HomePageContent> {
               const UserDetailsWidget(),
               // Show a brief note when app has no saved records yet so users
               // understand their data is local-only and may be lost.
-              if (!_isLocalStorageNoteDismissed &&
+              if (!state.isLocalStorageNoticeDismissed &&
                   state.bodyWeightEntries.isEmpty &&
                   state.foodEntries.isEmpty)
                 Card(
@@ -91,9 +90,9 @@ class _HomePageContentState extends State<HomePageContent> {
                               IconButton(
                                 icon: const Icon(Icons.close),
                                 onPressed: () {
-                                  setState(() {
-                                    _isLocalStorageNoteDismissed = true;
-                                  });
+                                  context.read<HomeBloc>().add(
+                                    const DismissLocalStorageNotice(),
+                                  );
                                 },
                                 tooltip: translate('close'),
                               ),

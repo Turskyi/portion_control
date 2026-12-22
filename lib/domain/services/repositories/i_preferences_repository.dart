@@ -60,4 +60,8 @@ abstract interface class IUserPreferencesRepository {
   Language getLanguage();
 
   String getLanguageIsoCode();
+
+  bool isLocalStorageNoticeDismissed();
+
+  Future<bool> saveLocalStorageNoticeDismissed();
 }

@@ -54,7 +54,7 @@ void main() {
 
   testWidgets(
     'Local-only storage section displays close button '
-    'and dismisses when clicked',
+    'and dispatches DismissLocalStorageNotice when clicked',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1.0;
@@ -77,6 +77,7 @@ void main() {
         language: Language.en,
         date: DateTime(2026, 12, 20),
         hasWeightIncreaseProof: false,
+        isLocalStorageNoticeDismissed: false,
       );
 
       final MenuState menuState = const MenuInitial(
@@ -108,7 +109,60 @@ void main() {
       await tester.tap(closeButton);
       await tester.pumpAndSettle();
 
-      // Verify that the "Local-only storage" section is dismissed.
+      // Verify that DismissLocalStorageNotice was dispatched to HomeBloc.
+      verify(
+        () => mockHomeBloc.add(const DismissLocalStorageNotice()),
+      ).called(1);
+    },
+  );
+
+  testWidgets(
+    'Local-only storage section is hidden when '
+    'isLocalStorageNoticeDismissed is true',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final HomeState dismissedState = DetailsSubmittedState(
+        userDetails: const UserDetails(
+          heightInCm: 170.0,
+          gender: Gender.preferNotToSay,
+          dateOfBirth: null,
+        ),
+        bodyWeight: 70.0,
+        yesterdayConsumedTotal: 0.0,
+        bodyWeightEntries: const <BodyWeight>[],
+        foodEntries: const <FoodWeight>[],
+        portionControl: 2000.0,
+        language: Language.en,
+        date: DateTime(2026, 12, 20),
+        hasWeightIncreaseProof: false,
+        isLocalStorageNoticeDismissed: true,
+      );
+
+      final MenuState menuState = const MenuInitial(
+        streakDays: 0,
+        language: Language.en,
+      );
+
+      when(() => mockHomeBloc.state).thenReturn(dismissedState);
+      when(() => mockHomeBloc.stream).thenAnswer(
+        (_) => const Stream<HomeState>.empty(),
+      );
+
+      when(() => mockMenuBloc.state).thenReturn(menuState);
+      when(() => mockMenuBloc.stream).thenAnswer(
+        (_) => const Stream<MenuState>.empty(),
+      );
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      // Verify that "Local-only storage" is NOT displayed.
       expect(find.text('Local-only storage'), findsNothing);
     },
   );
