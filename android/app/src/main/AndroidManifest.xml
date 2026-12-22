@@ -74,6 +74,9 @@
                     android:host="portioncontrol.ca"
                     android:scheme="https" />
                 <data
+                    android:host="portioncontrol.turskyi.com"
+                    android:scheme="https" />
+                <data
                     android:host="en.portioncontrol.ca"
                     android:scheme="https" />
                 <data
@@ -81,6 +84,15 @@
                     android:scheme="https" />
                 <data
                     android:host="uk.portioncontrol.ca"
+                    android:scheme="https" />
+                <data
+                    android:host="en.portioncontrol.turskyi.com"
+                    android:scheme="https" />
+                <data
+                    android:host="fr.portioncontrol.turskyi.com"
+                    android:scheme="https" />
+                <data
+                    android:host="uk.portioncontrol.turskyi.com"
                     android:scheme="https" />
             </intent-filter>
         </activity>

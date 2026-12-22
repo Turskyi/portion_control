@@ -5,9 +5,13 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:portioncontrol.ca</string>
+		<string>applinks:portioncontrol.turskyi.com</string>
 		<string>applinks:en.portioncontrol.ca</string>
 		<string>applinks:fr.portioncontrol.ca</string>
 		<string>applinks:uk.portioncontrol.ca</string>
+		<string>applinks:en.portioncontrol.turskyi.com</string>
+		<string>applinks:fr.portioncontrol.turskyi.com</string>
+		<string>applinks:uk.portioncontrol.turskyi.com</string>
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>

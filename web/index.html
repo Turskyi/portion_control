@@ -31,9 +31,20 @@
       <link href="https://portioncontrol.ca/" rel="canonical">
       <link href="https://portioncontrol.ca/" hreflang="x-default"
             rel="alternate">
-      <link href="https://en.portioncontrol.ca/" hreflang="en" rel="alternate">
-      <link href="https://fr.portioncontrol.ca/" hreflang="fr" rel="alternate">
-      <link href="https://uk.portioncontrol.ca/" hreflang="uk" rel="alternate">
+      <link href="https://portioncontrol.turskyi.com/" hreflang="x-default"
+            rel="alternate">
+      <link href="https://en.portioncontrol.ca/" hreflang="en"
+            rel="alternate">
+      <link href="https://en.portioncontrol.turskyi.com/" hreflang="en"
+            rel="alternate">
+      <link href="https://fr.portioncontrol.ca/" hreflang="fr"
+            rel="alternate">
+      <link href="https://fr.portioncontrol.turskyi.com/" hreflang="fr"
+            rel="alternate">
+      <link href="https://uk.portioncontrol.ca/" hreflang="uk"
+            rel="alternate">
+      <link href="https://uk.portioncontrol.turskyi.com/" hreflang="uk"
+            rel="alternate">
 
       <!-- Open Graph for social sharing -->
       <meta content="Portion Control" property="og:title">
@@ -73,15 +84,22 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Portion Control",
-                        "alternateName": "PortionControl",
+        "alternateName": "PortionControl",
         "applicationCategory": "HealthApplication",
         "operatingSystem": "iOS, Android, Web",
         "description": "Portion Control is a simple food portion tracking app that helps you manage weight without counting calories.",
         "url": "https://portioncontrol.ca",
-                        "sameAs": [
-                              "https://apps.apple.com/app/id6743641654",
-                              "https://play.google.com/store/apps/details?id=com.turskyi.portion_control"
-                        ],
+        "sameAs": [
+              "https://portioncontrol.turskyi.com",
+              "https://en.portioncontrol.turskyi.com",
+              "https://fr.portioncontrol.turskyi.com",
+              "https://uk.portioncontrol.turskyi.com",
+              "https://en.portioncontrol.ca",
+              "https://fr.portioncontrol.ca",
+              "https://uk.portioncontrol.ca",
+              "https://apps.apple.com/app/id6743641654",
+              "https://play.google.com/store/apps/details?id=com.turskyi.portion_control"
+        ],
         "author": {
           "@type": "Person",
           "name": "Dmytro Turskyi"
@@ -91,42 +109,68 @@
           "price": "0",
           "priceCurrency": "CAD"
         },
-                        "featureList": "Food portion tracking in grams, Body weight monitoring, Weight trend analysis, No calorie counting required, Dark and light theme"
-                  }
-                  </script>
-
-      <script type="application/ld+json">
-                  {
-                        "@context": "https://schema.org",
-                        "@type": "WebSite",
-                        "name": "Portion Control",
-                        "alternateName": "PortionControl",
-                        "url": "https://portioncontrol.ca/",
-                        "potentialAction": {
-                          "@type": "SearchAction",
-                          "target": "https://portioncontrol.ca/?q={search_term_string}",
-                          "query-input": "required name=search_term_string"
-                        }
-                  }
+        "featureList": "Food portion tracking in grams, Body weight monitoring, Weight trend analysis, No calorie counting required, Dark and light theme"
+      }
       </script>
 
       <script type="application/ld+json">
-                  {
-                        "@context": "https://schema.org",
-                        "@type": "Organization",
-                        "name": "Portion Control",
-                        "url": "https://portioncontrol.ca/",
-                        "logo": "https://portioncontrol.ca/icons/Icon-512.png",
-                        "sameAs": [
-                          "https://apps.apple.com/app/id6743641654",
-                          "https://play.google.com/store/apps/details?id=com.turskyi.portion_control"
-                        ]
-                  }
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Portion Control",
+        "alternateName": "PortionControl",
+        "url": "https://portioncontrol.ca/",
+        "sameAs": [
+          "https://portioncontrol.turskyi.com",
+          "https://en.portioncontrol.turskyi.com",
+          "https://fr.portioncontrol.turskyi.com",
+          "https://uk.portioncontrol.turskyi.com",
+          "https://en.portioncontrol.ca",
+          "https://fr.portioncontrol.ca",
+          "https://uk.portioncontrol.ca"
+        ],
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://portioncontrol.ca/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+      </script>
+
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Portion Control",
+        "url": "https://portioncontrol.ca/",
+        "logo": "https://portioncontrol.ca/icons/Icon-512.png",
+        "sameAs": [
+          "https://portioncontrol.turskyi.com",
+          "https://en.portioncontrol.turskyi.com",
+          "https://fr.portioncontrol.turskyi.com",
+          "https://uk.portioncontrol.turskyi.com",
+          "https://en.portioncontrol.ca",
+          "https://fr.portioncontrol.ca",
+          "https://uk.portioncontrol.ca",
+          "https://apps.apple.com/app/id6743641654",
+          "https://play.google.com/store/apps/details?id=com.turskyi.portion_control"
+        ]
+      }
       </script>
 
       <script>
             (function () {
                   const kBaseDomain = 'portioncontrol.ca';
+                  const kValidDomains = [
+                        'portioncontrol.ca',
+                        'portioncontrol.turskyi.com',
+                        'en.portioncontrol.ca',
+                        'fr.portioncontrol.ca',
+                        'uk.portioncontrol.ca',
+                        'en.portioncontrol.turskyi.com',
+                        'fr.portioncontrol.turskyi.com',
+                        'uk.portioncontrol.turskyi.com'
+                  ];
                   const kDefaultTitle = 'Portion Control | portioncontrol.ca';
                   const kDefaultDescription =
                         'Portion Control helps you manage food portions and weight without counting calories. Track meals in grams and build healthier habits.';
@@ -197,15 +241,18 @@
 
                   function updateAlternateLinks(path) {
                         const alternates = [
-                              { hreflang: 'x-default', host: kBaseDomain },
-                              { hreflang: 'en', host: `en.${kBaseDomain}` },
-                              { hreflang: 'fr', host: `fr.${kBaseDomain}` },
-                              { hreflang: 'uk', host: `uk.${kBaseDomain}` },
+                              { hreflang: 'x-default', href: `https://portioncontrol.ca${path}` },
+                              { hreflang: 'x-default', href: `https://portioncontrol.turskyi.com${path}` },
+                              { hreflang: 'en', href: `https://en.portioncontrol.ca${path}` },
+                              { hreflang: 'en', href: `https://en.portioncontrol.turskyi.com${path}` },
+                              { hreflang: 'fr', href: `https://fr.portioncontrol.ca${path}` },
+                              { hreflang: 'fr', href: `https://fr.portioncontrol.turskyi.com${path}` },
+                              { hreflang: 'uk', href: `https://uk.portioncontrol.ca${path}` },
+                              { hreflang: 'uk', href: `https://uk.portioncontrol.turskyi.com${path}` },
                         ];
 
                         alternates.forEach(function (item) {
-                              const href = `https://${item.host}${path}`;
-                              const selector = `link[rel=\"alternate\"][hreflang=\"${item.hreflang}\"]`;
+                              const selector = `link[rel=\"alternate\"][hreflang=\"${item.hreflang}\"][href=\"${item.href}\"]`;
                               let link = document.head.querySelector(selector);
                               if (!link) {
                                     link = document.createElement('link');
@@ -213,14 +260,17 @@
                                     link.setAttribute('hreflang', item.hreflang);
                                     document.head.appendChild(link);
                               }
-                              link.setAttribute('href', href);
+                              link.setAttribute('href', item.href);
                         });
                   }
 
                   function updateRouteMetadata() {
                         const path = getCurrentPath();
                         const current = routeMeta[path] || routeMeta['/'];
-                        const canonicalUrl = `https://${kBaseDomain}${path}`;
+                        const host = kValidDomains.includes(window.location.hostname)
+                              ? window.location.hostname
+                              : kBaseDomain;
+                        const canonicalUrl = `https://${host}${path}`;
 
                         document.title = current.title;
 
