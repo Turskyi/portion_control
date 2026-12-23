@@ -10,6 +10,12 @@
   - They complicate performance profiling and widget testing.
   - See reference video: https://youtu.be/IOyq-eTRhvo?si=RGIBUEzhw99YvnRI
 
+## Code Style & Readability Rules
+
+- **Use Block Bodies Over Shorthand Arrow Functions (`=>`)**: Use full block bodies (`{ return ...; }`) for functions and methods when they span multiple lines or contain complex logic.
+- **Prefer Explicit `else` Over Early Returns**: Avoid early returns or guard clauses (`if (!condition) return;`). Instead, use positive `if` conditions with explicit `else` blocks for clearer readability and control flow tracking.
+- **Prefer Explicit Types Over `dynamic`**: Use explicit nullable types such as `Object?` instead of `dynamic`.
+
 ## Accuracy & Veracity Rules
 
 - **NEVER present assumptions, placeholders, superficial code initializations, or hallucinations as facts.**
@@ -19,5 +25,3 @@
 - **Rationale:** 
   - Claiming a feature or secret is "used" based on superficial imports/initializers without verifying runtime UI reachability leads to false technical conclusions, wasted time, and loss of trust.
   - Rigorous end-to-end verification ensures accurate, transparent, and trustworthy technical assistance.
-
-
