@@ -4,6 +4,7 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:portion_control/application_services/blocs/demo_calculator/demo_calculator_bloc.dart';
 import 'package:portion_control/domain/enums/midpoint_portion_control_action.dart';
 import 'package:portion_control/domain/models/bmi_category.dart';
+import 'package:portion_control/ui/demo_calculator/widgets/demo_midpoint_diagram.dart';
 import 'package:portion_control/ui/home/widgets/midpoint_shimmer_text.dart';
 
 class DemoMidpointAnalysisCard extends StatelessWidget {
@@ -15,7 +16,9 @@ class DemoMidpointAnalysisCard extends StatelessWidget {
       return translate(key, args: args);
     }
 
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ThemeData theme = Theme.of(context);
+
+    final TextTheme textTheme = theme.textTheme;
     final String kgSuffix = translate('healthy_weight.kg_suffix');
 
     return BlocBuilder<DemoCalculatorBloc, DemoCalculatorState>(
@@ -104,9 +107,9 @@ class DemoMidpointAnalysisCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primaryContainer.withOpacity(0.3),
+                      color: theme.colorScheme.primaryContainer.withOpacity(
+                        0.3,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Column(
@@ -126,6 +129,12 @@ class DemoMidpointAnalysisCard extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
+                  DemoMidpointDiagram(
+                    currentWeight: state.bodyWeight,
+                    midpointWeight: midpoint,
+                    minHealthyWeight: minHealthy,
+                    maxHealthyWeight: maxHealthy,
                   ),
                 ],
               ),
