@@ -131,11 +131,11 @@ class DemoMidpointAnalysisCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      //TODO: show this text only when not in healthy range.
-                      Text(
-                        strategyText,
-                        style: textTheme.bodyMedium,
-                      ),
+                      if (category != BmiCategory.healthy)
+                        Text(
+                          strategyText,
+                          style: textTheme.bodyMedium,
+                        ),
                     ],
                   ),
                 ),
