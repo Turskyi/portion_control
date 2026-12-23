@@ -12,6 +12,7 @@ import 'package:portion_control/di/app_blocs.dart';
 import 'package:portion_control/router/app_route.dart';
 import 'package:portion_control/ui/about/about_page.dart';
 import 'package:portion_control/ui/daily_food_log_history/daily_food_log_history_page.dart';
+import 'package:portion_control/ui/demo_calculator/demo_calculator_page.dart';
 import 'package:portion_control/ui/educational/educational_content_page.dart';
 import 'package:portion_control/ui/home/home_page.dart';
 import 'package:portion_control/ui/landing/landing_page.dart';
@@ -79,6 +80,9 @@ Map<String, WidgetBuilder> getRouteMap({
         value: blocs.statsBloc,
         child: const StatsPage(),
       );
+    },
+    AppRoute.demoCalculator.path: (BuildContext _) {
+      return const DemoCalculatorPage();
     },
   };
 }

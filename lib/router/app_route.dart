@@ -8,7 +8,8 @@ enum AppRoute {
   support('/support'),
   stats('/stats'),
   privacyPolity('/privacy-policy'),
-  dailyFoodLogHistory('/daily-food-log-history');
+  dailyFoodLogHistory('/daily-food-log-history'),
+  demoCalculator('/demo-calculator');
 
   const AppRoute(this.path);
 

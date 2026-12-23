@@ -1456,6 +1456,23 @@
     "five_meals_title": "Manger 5 fois par jour",
     "five_meals_content": "De nombreux experts en nutrition recommandent de répartir l’alimentation tout au long de la journée plutôt que de consommer de gros repas peu fréquents. Un schéma courant comprend trois repas principaux et deux petites collations. Par exemple : petit-déjeuner vers 7–9 h, une petite collation vers 10–11 h, déjeuner vers 12–14 h, une autre collation vers 15–16 h, et dîner vers 18–20 h. Cette organisation aide à maintenir un niveau d’énergie plus stable, à éviter une faim excessive et facilite le contrôle des portions, car il est moins probable de trop manger lors d’un seul repas."
   },
+  "demo_calculator": {
+    "title": "Calculateur Démo & Invité",
+    "description": "Calculez l'IMC, la plage de poids santé, le point moyen cible et l'écart de poids pour un ami sans modifier vos données.",
+    "inputs_title": "Paramètres physiques de l'invité",
+    "enter_inputs_instruction": "👉 Saisissez la taille et le poids de l'invité ci-dessus pour calculer l'analyse.",
+    "results_title": "Analyse du point moyen et de la santé",
+    "distance_above_midpoint": "{difference} kg au-dessus du point moyen cible",
+    "distance_below_midpoint": "{difference} kg en dessous du point moyen cible",
+    "at_midpoint": "Exactement au poids cible moyen",
+    "in_healthy_range": "Dans la plage de poids santé",
+    "above_healthy_range": "{difference} kg au-dessus de la plage santé",
+    "below_healthy_range": "{difference} kg en dessous de la plage santé",
+    "portion_strategy_decrease": "Stratégie : Réduction progressive des portions vers le point moyen",
+    "portion_strategy_increase": "Stratégie : Augmentation des portions vers le point moyen",
+    "portion_strategy_maintain": "Stratégie : Maintenir l'équilibre actuel des portions",
+    "disclaimer": "Mode démo en mémoire. Fonctionne de manière isolée sans altérer votre historique enregistré."
+  },
   "streak": {
     "zero": "Commencez votre premier jour aujourd’hui",
     "one": "{count} jour consécutif",

@@ -7,6 +7,7 @@ import 'package:portion_control/extensions/date_time_extension.dart';
 import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/res/constants/date_constants.dart'
     as date_constants;
+import 'package:portion_control/router/app_route.dart';
 import 'package:portion_control/ui/home/widgets/gender_selection_widget.dart';
 import 'package:portion_control/ui/home/widgets/height_record_dialog.dart';
 import 'package:portion_control/ui/home/widgets/submit_edit_details_button.dart';
@@ -55,12 +56,27 @@ class _UserDetailsWidgetState extends State<UserDetailsWidget> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.info_outline),
-                  tooltip: t('healthy_weight.user_details_info_tooltip'),
-                  onPressed: () {
-                    UserDetailsInfoDialog.show(context);
-                  },
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    IconButton(
+                      icon: const Icon(Icons.people_alt_outlined),
+                      tooltip: t('demo_calculator.title'),
+                      onPressed: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoute.demoCalculator.path,
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.info_outline),
+                      tooltip: t('healthy_weight.user_details_info_tooltip'),
+                      onPressed: () {
+                        UserDetailsInfoDialog.show(context);
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
