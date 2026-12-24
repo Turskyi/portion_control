@@ -67,7 +67,7 @@ class MidpointDiagram extends StatelessWidget {
                         text: currentWeightText,
                         style: TextStyle(
                           color: theme.colorScheme.onSurface,
-                          fontSize: 16.0,
+                          fontSize: theme.textTheme.titleMedium?.fontSize,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -105,7 +105,7 @@ class MidpointDiagram extends StatelessWidget {
                             currentWeightText,
                             style: TextStyle(
                               color: theme.colorScheme.onSurface,
-                              fontSize: 16.0,
+                              fontSize: theme.textTheme.titleMedium?.fontSize,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

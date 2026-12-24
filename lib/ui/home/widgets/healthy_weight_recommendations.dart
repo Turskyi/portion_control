@@ -117,14 +117,11 @@ class HealthyWeightRecommendations extends StatelessWidget {
                   if (weight > 0 &&
                       midpointWeight > 0 &&
                       minHealthyWeight < maxHealthyWeight)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: MidpointDiagram(
-                        currentWeight: weight,
-                        midpointWeight: midpointWeight,
-                        minHealthyWeight: minHealthyWeight,
-                        maxHealthyWeight: maxHealthyWeight,
-                      ),
+                    MidpointDiagram(
+                      currentWeight: weight,
+                      midpointWeight: midpointWeight,
+                      minHealthyWeight: minHealthyWeight,
+                      maxHealthyWeight: maxHealthyWeight,
                     ),
                 ],
               ),
