@@ -48,6 +48,8 @@
         <true />
         <key>ITSAppUsesNonExemptEncryption</key>
         <false />
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>Portion Control needs access to your photo library to let you select a photo for your height record.</string>
         <key>UIApplicationSceneManifest</key>
         <dict>
             <key>UIApplicationSupportsMultipleScenes</key>
