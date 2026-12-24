@@ -40,13 +40,11 @@ class HomeWidgetServiceImpl implements HomeWidgetService {
 
   @override
   Future<void> setAppGroupId(String appGroupId) {
-    debugPrint('[HomeWidgetService] setAppGroupId: $appGroupId');
     return HomeWidget.setAppGroupId(appGroupId);
   }
 
   @override
   Future<bool?> saveWidgetData<T>(String id, T? data) {
-    debugPrint('[HomeWidgetService] saveWidgetData: id=$id, data=$data');
     return HomeWidget.saveWidgetData<T>(id, data);
   }
 
@@ -57,7 +55,6 @@ class HomeWidgetServiceImpl implements HomeWidgetService {
     String? iOSName,
     String? qualifiedAndroidName,
   }) {
-    debugPrint('[HomeWidgetService] updateWidget: name=$name, iOSName=$iOSName');
     return HomeWidget.updateWidget(
       name: name,
       qualifiedAndroidName: qualifiedAndroidName,
@@ -73,30 +70,30 @@ class HomeWidgetServiceImpl implements HomeWidgetService {
     Size logicalSize = const Size(100, 400),
     double? pixelRatio,
   }) async {
-    debugPrint('[HomeWidgetService] renderFlutterWidget start: key=$key');
     final String imagePath = await HomeWidget.renderFlutterWidget(
       widget,
       key: key,
       logicalSize: logicalSize,
       pixelRatio: pixelRatio,
     );
-    debugPrint('[HomeWidgetService] renderFlutterWidget generated temp path: $imagePath');
 
     if (Platform.isMacOS) {
       try {
         final String? savedPath = await _macChannel.invokeMethod<String>(
           'saveWidgetImage',
-          <String, dynamic>{
+          <String, Object?>{
             'key': key,
             'path': imagePath,
           },
         );
-        debugPrint('[HomeWidgetService] saveWidgetImage result for $key: $savedPath');
+
         if (savedPath != null) {
           return savedPath;
         }
       } catch (e) {
-        debugPrint('[HomeWidgetService] Failed to save widget image on macOS: $e');
+        debugPrint(
+          '[HomeWidgetService] Failed to save widget image on macOS: $e',
+        );
       }
     }
     return imagePath;

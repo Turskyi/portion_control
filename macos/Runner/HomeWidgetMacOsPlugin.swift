@@ -39,18 +39,18 @@ public class HomeWidgetMacOsPlugin: NSObject {
 
 extension HomeWidgetMacOsPlugin: FlutterPlugin {
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-        print("[HomeWidgetMacOsPlugin] handle method call: \(call.method)")
+
         switch call.method {
         case "setAppGroupId":
             if let args = call.arguments as? [String: Any],
                let groupId = args["groupId"] as? String {
                 self.appGroupId = groupId
-                print("[HomeWidgetMacOsPlugin] setAppGroupId set to \(groupId)")
+
                 result(nil)
             } else if let args = call.arguments as? [Any],
                       let groupId = args.first as? String {
                 self.appGroupId = groupId
-                print("[HomeWidgetMacOsPlugin] setAppGroupId set to \(groupId)")
+
                 result(nil)
             } else {
                 result(FlutterError(code: "INVALID_ARGUMENTS", message: "groupId is required", details: nil))
@@ -63,7 +63,7 @@ extension HomeWidgetMacOsPlugin: FlutterPlugin {
             }
             let data = args["data"]
             saveToAllDefaults(key: id, value: data)
-            print("[HomeWidgetMacOsPlugin] saveWidgetData: \(id) = \(data ?? "nil")")
+
             result(true)
         case "saveWidgetImage":
             guard let args = call.arguments as? [String: Any],
@@ -75,7 +75,7 @@ extension HomeWidgetMacOsPlugin: FlutterPlugin {
             do {
                 let imageData = try Data(contentsOf: URL(fileURLWithPath: srcPath))
                 saveToAllDefaults(key: key, value: imageData)
-                print("[HomeWidgetMacOsPlugin] saveWidgetImage stored \(key) image data (\(imageData.count) bytes)")
+
                 result(srcPath)
             } catch {
                 print("[HomeWidgetMacOsPlugin] saveWidgetImage error reading image at \(srcPath): \(error)")
@@ -103,7 +103,7 @@ extension HomeWidgetMacOsPlugin: FlutterPlugin {
             let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId)
             result(containerURL?.path)
         case "updateWidget":
-            print("[HomeWidgetMacOsPlugin] updateWidget calling WidgetCenter.shared.reloadAllTimelines()")
+
             if #available(macOS 11.0, *) {
                 WidgetCenter.shared.reloadAllTimelines()
             }
