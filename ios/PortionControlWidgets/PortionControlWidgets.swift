@@ -170,28 +170,14 @@ struct PortionControlWidgetsEntryView: View {
         }()
 
         ZStack {
-            // --- Background layer (Pinkish Gradient + Optional Chart Image) ---
-            ZStack {
-                RadialGradient(
-                    gradient: Gradient(colors: [
-                        Color(red: 1.0, green: 0.94, blue: 0.96),  // #FFF0F5
-                        Color(red: 0.83, green: 0.48, blue: 0.61),  // #D47A9B
-                    ]),
-                    center: .center,
-                    startRadius: 5,
-                    endRadius: 500
-                )
-
-                if let uiImage = entry.chartImage {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .clipped()
-                        .padding([.leading], 8)
-                }
+            if let uiImage = entry.chartImage {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .padding([.leading], 8)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
             // --- Overlay text blocks ---
             VStack {
@@ -222,7 +208,7 @@ struct PortionControlWidgetsEntryView: View {
                     .background(.thinMaterial.opacity(0.7))
                     .cornerRadius(10)
                     .frame(width: UIScreen.main.bounds.width * 0.7, alignment: .leading)
-                    .padding([.top, .leading], 4)
+                    .padding([.top, .leading], 8)
                 }
 
                 Spacer()
@@ -244,9 +230,20 @@ struct PortionControlWidgetsEntryView: View {
                     .background(.thinMaterial.opacity(0.7))
                     .cornerRadius(10)
                     .frame(width: UIScreen.main.bounds.width * 0.7, alignment: .leading)
-                    .padding([.bottom, .leading], 4)
+                    .padding([.bottom, .leading], 8)
                 }
             }
+        }
+        .containerBackground(for: .widget) {
+            RadialGradient(
+                gradient: Gradient(colors: [
+                    Color(red: 1.0, green: 0.94, blue: 0.96),  // #FFF0F5
+                    Color(red: 0.83, green: 0.48, blue: 0.61),  // #D47A9B
+                ]),
+                center: .center,
+                startRadius: 5,
+                endRadius: 500
+            )
         }
     }
 }
@@ -258,10 +255,10 @@ struct PortionControlWidgets: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             PortionControlWidgetsEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("PortionControl")
         .description("Keep track of your portions from your home screen.")
+        .contentMarginsDisabled()
     }
 }
 

@@ -47,7 +47,11 @@ class CalculatePortionControlUseCase
       final bool hasValidHeight =
           userDetails.heightInCm > constants.kMinUserHeight;
       final double midpointWeight = hasValidHeight
-          ? BmiCategory.midpointWeight(userDetails.heightInCm)
+          ? BmiCategory.midpointWeight(
+              userDetails.heightInCm,
+              ageInYears: userDetails.age,
+              gender: userDetails.gender,
+            )
           : bodyWeight;
       final MidpointPortionControlAction midpointAction = hasValidHeight
           ? resolveMidpointPortionControlAction(

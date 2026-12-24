@@ -12,6 +12,7 @@ sealed class HomeState {
     required this.language,
     required this.date,
     required this.hasWeightIncreaseProof,
+    this.isLocalStorageNoticeDismissed = false,
   });
 
   final UserDetails userDetails;
@@ -23,11 +24,22 @@ sealed class HomeState {
   final Language language;
   final DateTime date;
   final bool hasWeightIncreaseProof;
+  final bool isLocalStorageNoticeDismissed;
 
   bool get isSafePortionControl =>
       portionControl >= constants.kAbsoluteMinimumFoodIntakeG &&
       portionControl < constants.kMaxDailyFoodLimit &&
       hasWeightIncreaseProof;
+
+  /// Returns `true` if portion control is a personalized recommendation derived
+  /// from user weight and food logging history, rather than one of the three
+  /// technical safeguard constants (`kMaxDailyFoodLimit`,
+  /// `kSafeMinimumFoodIntakeG`, or `kAbsoluteMinimumFoodIntakeG`).
+  bool get hasCalculatedPortionControl =>
+      isSafePortionControl &&
+      portionControl != constants.kMaxDailyFoodLimit &&
+      portionControl != constants.kSafeMinimumFoodIntakeG &&
+      portionControl != constants.kAbsoluteMinimumFoodIntakeG;
 
   // Helper getter to check if yesterday's consumption is positive AND
   // would be a safe portion size if used today.
@@ -72,7 +84,7 @@ sealed class HomeState {
 
   bool get isEmptyDetails =>
       userDetails.heightInCm < constants.kMinUserHeight &&
-      userDetails.age < constants.minAge &&
+      userDetails.age < constants.kMinAge &&
       userDetails.gender == Gender.preferNotToSay &&
       userDetails.dateOfBirth == null;
 
@@ -85,6 +97,8 @@ sealed class HomeState {
   Gender get gender => userDetails.gender;
 
   int get age => userDetails.age;
+
+  bool get isMinor => userDetails.isMinor;
 
   double get totalConsumedToday => foodEntries.fold(
     0.0,
@@ -171,7 +185,11 @@ sealed class HomeState {
   bool get hasValidHeightForMidpoint => heightInCm > constants.kMinUserHeight;
 
   double get midpointWeight => hasValidHeightForMidpoint
-      ? BmiCategory.midpointWeight(heightInCm)
+      ? BmiCategory.midpointWeight(
+          heightInCm,
+          ageInYears: age,
+          gender: gender,
+        )
       : bodyWeight;
 
   bool get isWeightAboveMidpoint => isWeightAboveMidpointFor(bodyWeight);
@@ -189,19 +207,25 @@ sealed class HomeState {
   }
 
   bool isWeightAboveHealthyFor(double bodyWeight) {
-    final double heightInMeters = heightInCm / 100;
-    if (heightInMeters == 0) return false;
-    final double bmi = bodyWeight / (heightInMeters * heightInMeters);
-    return bmi > constants.maxHealthyBmi;
+    if (heightInCm == 0) return false;
+    final (double _, double maxHealthyWeight) = BmiCategory.healthyWeightRange(
+      heightInCm,
+      ageInYears: age,
+      gender: gender,
+    );
+    return bodyWeight > maxHealthyWeight;
   }
 
   bool get isWeightBelowHealthy => isWeightBelowHealthyFor(bodyWeight);
 
   bool isWeightBelowHealthyFor(double bodyWeight) {
-    final double heightInMeters = heightInCm / 100;
-    if (heightInMeters == 0) return false;
-    final double bmi = bodyWeight / (heightInMeters * heightInMeters);
-    return bmi < constants.minHealthyBmi;
+    if (heightInCm == 0) return false;
+    final (double minHealthyWeight, double _) = BmiCategory.healthyWeightRange(
+      heightInCm,
+      ageInYears: age,
+      gender: gender,
+    );
+    return bodyWeight < minHealthyWeight;
   }
 
   bool get isWeightNotSubmitted {
@@ -277,7 +301,8 @@ sealed class HomeState {
   String get previousPortionControlInfo {
     return (yesterdayConsumedTotal != adjustedPortion &&
             adjustedPortion != constants.kMaxDailyFoodLimit &&
-            adjustedPortion != constants.kSafeMinimumFoodIntakeG)
+            adjustedPortion != constants.kSafeMinimumFoodIntakeG &&
+            adjustedPortion != constants.kAbsoluteMinimumFoodIntakeG)
         ? '\n${translate(
             'home_page.previous_portion_control',
             args: <String, Object?>{'adjustedPortion': adjustedPortion},
@@ -298,13 +323,13 @@ sealed class HomeState {
   String get bmiMessage {
     if (bmi < constants.kMinValidBmi) {
       return '';
-    } else if (bmi < constants.bmiUnderweightThreshold) {
+    } else if (bmi < constants.kBmiUnderweightThreshold) {
       return translate('healthy_weight.underweight_message');
-    } else if (bmi >= constants.bmiUnderweightThreshold &&
-        bmi <= constants.bmiHealthyUpperThreshold) {
+    } else if (bmi >= constants.kBmiUnderweightThreshold &&
+        bmi <= constants.kBmiHealthyUpperThreshold) {
       return translate('healthy_weight.healthy_message');
-    } else if (bmi >= constants.bmiOverweightLowerThreshold &&
-        bmi <= constants.bmiOverweightUpperThreshold) {
+    } else if (bmi >= constants.kBmiOverweightLowerThreshold &&
+        bmi <= constants.kBmiOverweightUpperThreshold) {
       return translate('healthy_weight.overweight_message');
     } else {
       return translate('healthy_weight.obese_message');
@@ -327,6 +352,7 @@ class HomeLoading extends HomeState {
     super.bodyWeightEntries = const <BodyWeight>[],
     super.foodEntries = const <FoodWeight>[],
     super.hasWeightIncreaseProof = false,
+    super.isLocalStorageNoticeDismissed = false,
   });
 
   HomeLoading copyWith({
@@ -340,6 +366,7 @@ class HomeLoading extends HomeState {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return HomeLoading(
       language: language ?? this.language,
@@ -353,6 +380,8 @@ class HomeLoading extends HomeState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -368,6 +397,7 @@ class HomeLoaded extends HomeState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed = false,
   });
 
   HomeLoaded copyWith({
@@ -381,6 +411,7 @@ class HomeLoaded extends HomeState {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return HomeLoaded(
       userDetails: userDetails ?? this.userDetails,
@@ -394,6 +425,8 @@ class HomeLoaded extends HomeState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -409,6 +442,7 @@ class DetailsUpdateState extends HomeLoaded {
     required super.hasWeightIncreaseProof,
     required super.date,
     required super.portionControl,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -423,6 +457,7 @@ class DetailsUpdateState extends HomeLoaded {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return DetailsUpdateState(
       userDetails: userDetails ?? this.userDetails,
@@ -436,6 +471,8 @@ class DetailsUpdateState extends HomeLoaded {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -451,6 +488,7 @@ class DateOfBirthUpdatedState extends HomeLoaded {
     required super.date,
     required super.portionControl,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -465,6 +503,7 @@ class DateOfBirthUpdatedState extends HomeLoaded {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return DateOfBirthUpdatedState(
       userDetails: userDetails ?? this.userDetails,
@@ -478,6 +517,8 @@ class DateOfBirthUpdatedState extends HomeLoaded {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -493,6 +534,7 @@ class GenderUpdatedState extends HomeLoaded {
     required super.date,
     required super.portionControl,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -507,6 +549,7 @@ class GenderUpdatedState extends HomeLoaded {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return GenderUpdatedState(
       userDetails: userDetails ?? this.userDetails,
@@ -520,6 +563,8 @@ class GenderUpdatedState extends HomeLoaded {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -535,6 +580,7 @@ class DetailsSubmittedState extends HomeLoaded {
     required super.date,
     required super.portionControl,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -549,6 +595,7 @@ class DetailsSubmittedState extends HomeLoaded {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return DetailsSubmittedState(
       userDetails: userDetails ?? this.userDetails,
@@ -562,6 +609,8 @@ class DetailsSubmittedState extends HomeLoaded {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -578,6 +627,7 @@ class LoadingTodayBodyWeightState extends DetailsSubmittedState
     required super.portionControl,
     required super.date,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -592,6 +642,7 @@ class LoadingTodayBodyWeightState extends DetailsSubmittedState
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return LoadingTodayBodyWeightState(
       userDetails: userDetails ?? this.userDetails,
@@ -605,6 +656,8 @@ class LoadingTodayBodyWeightState extends DetailsSubmittedState
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -621,6 +674,7 @@ class LoadingConsumedYesterdayState extends DetailsSubmittedState
     required super.date,
     required super.portionControl,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -635,6 +689,7 @@ class LoadingConsumedYesterdayState extends DetailsSubmittedState
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return LoadingConsumedYesterdayState(
       userDetails: userDetails ?? this.userDetails,
@@ -648,6 +703,8 @@ class LoadingConsumedYesterdayState extends DetailsSubmittedState
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -664,6 +721,7 @@ class LoadingBodyWeightEntriesState extends DetailsSubmittedState
     required super.date,
     required super.portionControl,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -678,6 +736,7 @@ class LoadingBodyWeightEntriesState extends DetailsSubmittedState
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return LoadingBodyWeightEntriesState(
       userDetails: userDetails ?? this.userDetails,
@@ -691,6 +750,8 @@ class LoadingBodyWeightEntriesState extends DetailsSubmittedState
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -706,6 +767,7 @@ class BodyWeightUpdatedState extends DetailsSubmittedState {
     required super.date,
     required super.portionControl,
     required super.yesterdayConsumedTotal,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -720,6 +782,7 @@ class BodyWeightUpdatedState extends DetailsSubmittedState {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return BodyWeightUpdatedState(
       userDetails: userDetails ?? this.userDetails,
@@ -733,6 +796,8 @@ class BodyWeightUpdatedState extends DetailsSubmittedState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
       portionControl: portionControl ?? this.portionControl,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -749,6 +814,7 @@ class BodyWeightSubmittedState extends DetailsSubmittedState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   final bool isConfirmedAllMealsLogged;
@@ -766,6 +832,7 @@ class BodyWeightSubmittedState extends DetailsSubmittedState {
     bool? hasWeightIncreaseProof,
     int? foodEntryId,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return BodyWeightSubmittedState(
       userDetails: userDetails ?? this.userDetails,
@@ -781,6 +848,8 @@ class BodyWeightSubmittedState extends DetailsSubmittedState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -798,6 +867,7 @@ class FoodWeightUpdateState extends BodyWeightSubmittedState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   final int foodEntryId;
@@ -815,6 +885,7 @@ class FoodWeightUpdateState extends BodyWeightSubmittedState {
     bool? hasWeightIncreaseProof,
     int? foodEntryId,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return FoodWeightUpdateState(
       userDetails: userDetails ?? this.userDetails,
@@ -831,6 +902,8 @@ class FoodWeightUpdateState extends BodyWeightSubmittedState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       foodEntryId: foodEntryId ?? this.foodEntryId,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -847,6 +920,7 @@ class FoodWeightSubmittedState extends BodyWeightSubmittedState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -862,6 +936,7 @@ class FoodWeightSubmittedState extends BodyWeightSubmittedState {
     bool? hasWeightIncreaseProof,
     int? foodEntryId,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return FoodWeightSubmittedState(
       userDetails: userDetails ?? this.userDetails,
@@ -877,6 +952,8 @@ class FoodWeightSubmittedState extends BodyWeightSubmittedState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -894,6 +971,7 @@ class FoodWeightUpdatedState extends BodyWeightSubmittedState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   final int foodEntryId;
@@ -911,6 +989,7 @@ class FoodWeightUpdatedState extends BodyWeightSubmittedState {
     bool? hasWeightIncreaseProof,
     int? foodEntryId,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return FoodWeightUpdatedState(
       userDetails: userDetails ?? this.userDetails,
@@ -927,6 +1006,8 @@ class FoodWeightUpdatedState extends BodyWeightSubmittedState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       foodEntryId: foodEntryId ?? this.foodEntryId,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -943,6 +1024,7 @@ class LoadingError extends HomeState {
     required super.hasWeightIncreaseProof,
     required this.errorMessage,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   final String errorMessage;
@@ -959,6 +1041,7 @@ class LoadingError extends HomeState {
     bool? hasWeightIncreaseProof,
     String? errorMessage,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return LoadingError(
       userDetails: userDetails ?? this.userDetails,
@@ -973,6 +1056,8 @@ class LoadingError extends HomeState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       errorMessage: errorMessage ?? this.errorMessage,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -989,6 +1074,7 @@ abstract class ErrorState extends HomeState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   final String errorMessage;
@@ -1006,6 +1092,7 @@ class DetailsError extends ErrorState {
     required super.yesterdayConsumedTotal,
     required super.portionControl,
     super.foodEntries = const <FoodWeight>[],
+    super.isLocalStorageNoticeDismissed,
   });
 
   DetailsError copyWith({
@@ -1020,6 +1107,7 @@ class DetailsError extends ErrorState {
     bool? hasWeightIncreaseProof,
     String? errorMessage,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return DetailsError(
       userDetails: userDetails ?? this.userDetails,
@@ -1034,6 +1122,8 @@ class DetailsError extends ErrorState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       errorMessage: errorMessage ?? this.errorMessage,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -1050,6 +1140,7 @@ class DateOfBirthError extends ErrorState {
     required super.yesterdayConsumedTotal,
     required super.portionControl,
     super.foodEntries = const <FoodWeight>[],
+    super.isLocalStorageNoticeDismissed,
   });
 
   DateOfBirthError copyWith({
@@ -1064,6 +1155,7 @@ class DateOfBirthError extends ErrorState {
     bool? hasWeightIncreaseProof,
     String? errorMessage,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return DateOfBirthError(
       userDetails: userDetails ?? this.userDetails,
@@ -1078,6 +1170,8 @@ class DateOfBirthError extends ErrorState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       errorMessage: errorMessage ?? this.errorMessage,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -1094,6 +1188,7 @@ class GenderError extends ErrorState {
     required super.yesterdayConsumedTotal,
     required super.portionControl,
     super.foodEntries = const <FoodWeight>[],
+    super.isLocalStorageNoticeDismissed,
   });
 
   GenderError copyWith({
@@ -1108,6 +1203,7 @@ class GenderError extends ErrorState {
     bool? hasWeightIncreaseProof,
     String? errorMessage,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return GenderError(
       userDetails: userDetails ?? this.userDetails,
@@ -1122,6 +1218,8 @@ class GenderError extends ErrorState {
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       errorMessage: errorMessage ?? this.errorMessage,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -1138,6 +1236,7 @@ class BodyWeightError extends DetailsSubmittedState implements ErrorState {
     required this.errorMessage,
     required super.date,
     required super.portionControl,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -1156,6 +1255,7 @@ class BodyWeightError extends DetailsSubmittedState implements ErrorState {
     bool? hasWeightIncreaseProof,
     String? errorMessage,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return BodyWeightError(
       userDetails: userDetails ?? this.userDetails,
@@ -1170,6 +1270,8 @@ class BodyWeightError extends DetailsSubmittedState implements ErrorState {
       errorMessage: errorMessage ?? this.errorMessage,
       date: date ?? this.date,
       portionControl: portionControl ?? this.portionControl,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -1187,6 +1289,7 @@ class FoodWeightError extends BodyWeightSubmittedState implements ErrorState {
     required super.hasWeightIncreaseProof,
     required this.errorMessage,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   @override
@@ -1204,6 +1307,7 @@ final class HomeFeedbackState extends HomeState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   HomeFeedbackState copyWith({
@@ -1217,6 +1321,7 @@ final class HomeFeedbackState extends HomeState {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return HomeFeedbackState(
       language: language ?? this.language,
@@ -1230,6 +1335,8 @@ final class HomeFeedbackState extends HomeState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -1245,6 +1352,7 @@ final class HomeFeedbackSent extends HomeState {
     required super.language,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   HomeFeedbackSent copyWith({
@@ -1258,6 +1366,7 @@ final class HomeFeedbackSent extends HomeState {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return HomeFeedbackSent(
       language: language ?? this.language,
@@ -1271,6 +1380,8 @@ final class HomeFeedbackSent extends HomeState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }
@@ -1286,6 +1397,7 @@ class FeedbackHomeLoading extends HomeState {
     required super.portionControl,
     required super.hasWeightIncreaseProof,
     required super.date,
+    super.isLocalStorageNoticeDismissed,
   });
 
   FeedbackHomeLoading copyWith({
@@ -1299,6 +1411,7 @@ class FeedbackHomeLoading extends HomeState {
     bool? isConfirmedAllMealsLogged,
     bool? hasWeightIncreaseProof,
     DateTime? date,
+    bool? isLocalStorageNoticeDismissed,
   }) {
     return FeedbackHomeLoading(
       language: language ?? this.language,
@@ -1312,6 +1425,8 @@ class FeedbackHomeLoading extends HomeState {
       hasWeightIncreaseProof:
           hasWeightIncreaseProof ?? this.hasWeightIncreaseProof,
       date: date ?? this.date,
+      isLocalStorageNoticeDismissed:
+          isLocalStorageNoticeDismissed ?? this.isLocalStorageNoticeDismissed,
     );
   }
 }

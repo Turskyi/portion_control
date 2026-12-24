@@ -7,8 +7,11 @@ import 'package:portion_control/extensions/date_time_extension.dart';
 import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/res/constants/date_constants.dart'
     as date_constants;
+import 'package:portion_control/router/app_route.dart';
 import 'package:portion_control/ui/home/widgets/gender_selection_widget.dart';
+import 'package:portion_control/ui/home/widgets/height_record_dialog.dart';
 import 'package:portion_control/ui/home/widgets/submit_edit_details_button.dart';
+import 'package:portion_control/ui/home/widgets/user_details_info_dialog.dart';
 import 'package:portion_control/ui/widgets/input_row.dart';
 
 class UserDetailsWidget extends StatefulWidget {
@@ -53,58 +56,67 @@ class _UserDetailsWidgetState extends State<UserDetailsWidget> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ],
-            ),
-            GenderSelectionWidget(
-              bodyWeight: bodyWeight,
-              gender: gender,
-              isDetailsSubmitted: state is DetailsSubmittedState,
-            ),
-            Row(
-              spacing: 8.0,
-              children: <Widget>[
-                if (gender.isMaleOrFemale)
-                  Expanded(
-                    flex: 10,
-                    child: InputRow(
-                      label: t('user_details_widget.label_date_of_birth'),
-                      controller: _dateOfBirthTextEditingController
-                        ..text = dateOfBirth,
-                      readOnly: true,
-                      value: state is DetailsSubmittedState
-                          ? dateOfBirth
-                          : null,
-                      onTap: () {
-                        _pickDate(dateOfBirthDateTime: state.dateOfBirth);
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    IconButton(
+                      icon: const Icon(Icons.people_alt_outlined),
+                      tooltip: t('demo_calculator.title'),
+                      onPressed: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoute.demoCalculator.path,
+                        );
                       },
                     ),
-                  ),
-                Expanded(
-                  flex: 11,
-                  child: InputRow(
-                    label: t('user_details_widget.label_height'),
-                    unit: t('user_details_widget.unit_cm'),
-                    initialValue: '${height > 0 ? height : ''}',
-                    isRequired: true,
-                    value: state is DetailsSubmittedState ? '$height' : null,
-                    onChanged: (String value) {
-                      context.read<HomeBloc>().add(UpdateHeight(value));
-                    },
-                    message: t('user_details_widget.height_hint'),
-                    onUnitTap: _showHeightHintDialog,
-                    onSave: !isDetailsSubmitted
-                        ? () {
-                            context.read<HomeBloc>().add(const SubmitDetails());
-                          }
-                        : null,
-                    isSaveEnabled: height >= constants.kMinUserHeight,
-                  ),
+                    IconButton(
+                      icon: const Icon(Icons.info_outline),
+                      tooltip: t('healthy_weight.user_details_info_tooltip'),
+                      onPressed: () {
+                        UserDetailsInfoDialog.show(context);
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
+            InputRow(
+              label: t('user_details_widget.label_date_of_birth'),
+              controller: _dateOfBirthTextEditingController..text = dateOfBirth,
+              readOnly: true,
+              value: state is DetailsSubmittedState ? dateOfBirth : null,
+              onTap: () {
+                _pickDate(dateOfBirthDateTime: state.dateOfBirth);
+              },
+            ),
+            if (state.isMinor)
+              GenderSelectionWidget(
+                bodyWeight: bodyWeight,
+                gender: gender,
+                isDetailsSubmitted: state is DetailsSubmittedState,
+                isMinor: true,
+              ),
+            InputRow(
+              label: t('user_details_widget.label_height'),
+              unit: t('user_details_widget.unit_cm'),
+              initialValue: '${height > 0 ? height : ''}',
+              isRequired: true,
+              value: state is DetailsSubmittedState ? '$height' : null,
+              onChanged: (String value) {
+                context.read<HomeBloc>().add(UpdateHeight(value));
+              },
+              message: t('user_details_widget.height_hint'),
+              onUnitTap: _showHeightHintDialog,
+              onSave: !isDetailsSubmitted
+                  ? () {
+                      context.read<HomeBloc>().add(const SubmitDetails());
+                    }
+                  : null,
+              isSaveEnabled: height >= constants.kMinUserHeight,
+            ),
             if (isDetailsSubmitted ||
                 MediaQuery.sizeOf(context).width >=
-                    constants.wideScreenThreshold)
+                    constants.kWideScreenThreshold)
               const SubmitEditDetailsButton(),
           ],
         );
@@ -119,25 +131,7 @@ class _UserDetailsWidgetState extends State<UserDetailsWidget> {
   }
 
   Future<void> _showHeightHintDialog() {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            translate('user_details_widget.label_height'),
-          ),
-          content: Text(
-            translate('user_details_widget.height_hint'),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: Navigator.of(context).pop,
-              child: Text(translate('button.ok')),
-            ),
-          ],
-        );
-      },
-    );
+    return HeightRecordDialog.show(context);
   }
 
   Future<void> _pickDate({

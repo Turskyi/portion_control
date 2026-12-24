@@ -13,6 +13,12 @@ abstract interface class IUserPreferencesRepository {
 
   String? getGender();
 
+  String? getHeightRecordPhotoPath();
+
+  Future<bool> saveHeightRecordPhotoPath(String path);
+
+  Future<bool> deleteHeightRecordPhotoPath();
+
   UserDetails getUserDetails();
 
   /// Get Date of Birth.
@@ -54,4 +60,8 @@ abstract interface class IUserPreferencesRepository {
   Language getLanguage();
 
   String getLanguageIsoCode();
+
+  bool isLocalStorageNoticeDismissed();
+
+  Future<bool> saveLocalStorageNoticeDismissed();
 }

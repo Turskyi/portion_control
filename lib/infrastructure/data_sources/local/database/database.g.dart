@@ -913,7 +913,16 @@ class $$BodyWeightEntriesTableTableManager
                 date: date,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$BodyWeightEntriesTable, BodyWeightEntry>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $BodyWeightEntriesTable,
+                    BodyWeightEntry
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1065,7 +1074,16 @@ class $$FoodEntriesTableTableManager
                 date: date,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$FoodEntriesTable, FoodEntry>(table),
+                  BaseReferences<_$AppDatabase, $FoodEntriesTable, FoodEntry>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1233,7 +1251,18 @@ class $$PortionControlEntriesTableTableManager
                 value: value,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PortionControlEntriesTable, PortionControlEntry>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PortionControlEntriesTable,
+                    PortionControlEntry
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

@@ -6,6 +6,10 @@ on:
     types:
       - completed
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build_apk:
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch != 'master' }}
@@ -24,13 +28,6 @@ jobs:
           echo $GOOGLE_SERVICES | base64 -d > google-services.json
         env:
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
-
-      - name: Write .env file
-        run: |
-          echo $ENV | base64 -d > .env
-        shell: bash
-        env:
-          ENV: ${{ secrets.ENV }}
 
       - name: Write key.properties file
         run: |
@@ -89,11 +86,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '8'
+          java-version: '17'
 
       - name: Download Artifact
         uses: actions/download-artifact@v4
@@ -106,7 +108,7 @@ jobs:
       - name: Upload Artifact to Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1
         with:
-          appId: ${{secrets.FIREBASE_ANDROID_APP_ID}}
-          token: ${{secrets.FIREBASE_TOKEN}}
+          appId: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.CREDENTIAL_FILE_CONTENT || secrets.FIREBASE_SERVICE_ACCOUNT_PORTION_CONTROL_TRACKER }}
           groups: testers
           file: app-release.apk

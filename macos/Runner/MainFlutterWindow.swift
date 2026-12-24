@@ -9,6 +9,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    HomeWidgetMacOsPlugin.register(with: flutterViewController.registrar(forPlugin: "HomeWidgetMacOsPlugin"))
 
     super.awakeFromNib()
   }

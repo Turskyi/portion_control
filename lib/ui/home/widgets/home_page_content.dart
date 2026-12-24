@@ -64,7 +64,9 @@ class _HomePageContentState extends State<HomePageContent> {
               const UserDetailsWidget(),
               // Show a brief note when app has no saved records yet so users
               // understand their data is local-only and may be lost.
-              if (state.bodyWeightEntries.isEmpty && state.foodEntries.isEmpty)
+              if (!state.isLocalStorageNoticeDismissed &&
+                  state.bodyWeightEntries.isEmpty &&
+                  state.foodEntries.isEmpty)
                 Card(
                   color: themeData.colorScheme.surfaceContainerHighest,
                   child: Padding(
@@ -73,12 +75,28 @@ class _HomePageContentState extends State<HomePageContent> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            translate('data_storage.title'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: titleMedium?.fontSize,
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  translate('data_storage.title'),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: titleMedium?.fontSize,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  context.read<HomeBloc>().add(
+                                    const DismissLocalStorageNotice(),
+                                  );
+                                },
+                                tooltip: translate('close'),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -120,7 +138,7 @@ class _HomePageContentState extends State<HomePageContent> {
                   label: translate('home_page.body_weight_label'),
                   unit: translate('home_page.kg_unit'),
                   initialValue:
-                      '${weight > constants.minBodyWeight ? weight : ''}',
+                      '${weight > constants.kMinBodyWeight ? weight : ''}',
                   value: state is BodyWeightSubmittedState ? '$weight' : null,
                   onChanged: _updateBodyWeight,
                   onSave: state is! BodyWeightSubmittedState
@@ -130,12 +148,12 @@ class _HomePageContentState extends State<HomePageContent> {
                           );
                         }
                       : null,
-                  isSaveEnabled: weight >= constants.minBodyWeight,
+                  isSaveEnabled: weight >= constants.kMinBodyWeight,
                 ),
               if (state is DetailsSubmittedState &&
                   (state is BodyWeightSubmittedState ||
                       MediaQuery.sizeOf(context).width >=
-                          constants.wideScreenThreshold))
+                          constants.kWideScreenThreshold))
                 const SubmitEditBodyWeightButton(),
               const SizedBox(height: 4),
               if (state.bodyWeightEntries.length > 1)
@@ -159,6 +177,8 @@ class _HomePageContentState extends State<HomePageContent> {
                 HealthyWeightRecommendations(
                   height: height,
                   weight: weight,
+                  ageInYears: state.age,
+                  gender: state.gender,
                 ),
               if (state is BodyWeightSubmittedState)
                 Row(

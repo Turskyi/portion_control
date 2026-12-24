@@ -62,11 +62,20 @@ void main() {
       () => mockUserPreferencesRepository.isWeightReminderEnabled(),
     ).thenReturn(false);
     when(
+      () => mockUserPreferencesRepository.isLocalStorageNoticeDismissed(),
+    ).thenReturn(false);
+    when(
+      () => mockUserPreferencesRepository.saveLocalStorageNoticeDismissed(),
+    ).thenAnswer((_) async => true);
+    when(
       () => mockUserPreferencesRepository.savePortionControl(any()),
     ).thenAnswer((_) async => true);
 
     when(
       () => mockBodyWeightRepository.hasWeightIncreaseProof(),
+    ).thenAnswer((_) async => false);
+    when(
+      () => mockBodyWeightRepository.hasWeightDecreaseProof(),
     ).thenAnswer((_) async => false);
 
     when(
@@ -86,6 +95,7 @@ void main() {
       () => mockFeedbackEmailService.sendFeedbackEmail(
         subject: any(named: 'subject'),
         text: any(named: 'text'),
+        attachmentPath: any(named: 'attachmentPath'),
       ),
     ).thenAnswer((_) async {});
 
@@ -179,6 +189,9 @@ void main() {
         when(
           () => mockBodyWeightRepository.hasWeightIncreaseProof(),
         ).thenAnswer((_) async => true);
+        when(
+          () => mockBodyWeightRepository.hasWeightDecreaseProof(),
+        ).thenAnswer((_) async => false);
         when(
           () => mockBodyWeightRepository.getTodayBodyWeight(),
         ).thenAnswer((_) async => BodyWeight(id: 1, weight: 75.3, date: today));
@@ -312,6 +325,9 @@ void main() {
         when(
           () => mockBodyWeightRepository.hasWeightIncreaseProof(),
         ).thenAnswer((_) async => true);
+        when(
+          () => mockBodyWeightRepository.hasWeightDecreaseProof(),
+        ).thenAnswer((_) async => false);
 
         // WHEN:
         // User submits weight (74.0) for today.
@@ -444,6 +460,9 @@ void main() {
         when(
           () => mockBodyWeightRepository.hasWeightIncreaseProof(),
         ).thenAnswer((_) async => true);
+        when(
+          () => mockBodyWeightRepository.hasWeightDecreaseProof(),
+        ).thenAnswer((_) async => false);
 
         homeBloc.add(const SubmitBodyWeight(dummy.dummyWeightToday));
 
@@ -471,5 +490,160 @@ void main() {
         );
       },
     );
+
+    test(
+      'emits DetailsUpdateState with updated heightRecordPhotoPath on '
+      'UpdateHeightRecordPhoto',
+      () async {
+        when(
+          () => mockUserPreferencesRepository.saveHeightRecordPhotoPath(any()),
+        ).thenAnswer((_) async => true);
+
+        homeBloc.add(const UpdateHeightRecordPhoto('/path/to/photo.jpg'));
+
+        await expectLater(
+          homeBloc.stream,
+          emitsThrough(
+            isA<DetailsUpdateState>().having(
+              (DetailsUpdateState s) => s.userDetails.heightRecordPhotoPath,
+              'heightRecordPhotoPath',
+              isNotNull,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'emits DetailsUpdateState with null heightRecordPhotoPath on '
+      'RemoveHeightRecordPhoto',
+      () async {
+        when(
+          () => mockUserPreferencesRepository.deleteHeightRecordPhotoPath(),
+        ).thenAnswer((_) async => true);
+
+        homeBloc.add(const RemoveHeightRecordPhoto());
+
+        await expectLater(
+          homeBloc.stream,
+          emitsThrough(
+            isA<DetailsUpdateState>().having(
+              (DetailsUpdateState s) => s.userDetails.heightRecordPhotoPath,
+              'heightRecordPhotoPath',
+              isNull,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'emits state with isLocalStorageNoticeDismissed set to true on '
+      'DismissLocalStorageNotice',
+      () async {
+        homeBloc.add(const DismissLocalStorageNotice());
+
+        await expectLater(
+          homeBloc.stream,
+          emitsThrough(
+            isA<HomeState>().having(
+              (HomeState s) => s.isLocalStorageNoticeDismissed,
+              'isLocalStorageNoticeDismissed',
+              isTrue,
+            ),
+          ),
+        );
+
+        verify(
+          () => mockUserPreferencesRepository.saveLocalStorageNoticeDismissed(),
+        ).called(1);
+      },
+    );
+
+    group('hasCalculatedPortionControl', () {
+      test(
+        'returns false when portionControl is equal to a fallback constant '
+        'or lacks proof',
+        () {
+          final HomeState stateWithMaxLimit = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 0,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: constants.kMaxDailyFoodLimit,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: false,
+          );
+
+          expect(stateWithMaxLimit.hasCalculatedPortionControl, isFalse);
+
+          final HomeState stateWithSafeMin = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 1500,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: constants.kSafeMinimumFoodIntakeG,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: true,
+          );
+
+          expect(stateWithSafeMin.hasCalculatedPortionControl, isFalse);
+
+          final HomeState stateWithAbsoluteMin = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 1500,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: constants.kAbsoluteMinimumFoodIntakeG,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: true,
+          );
+
+          expect(stateWithAbsoluteMin.hasCalculatedPortionControl, isFalse);
+        },
+      );
+
+      test(
+        'returns true when portionControl is a calculated value between '
+        'limits with proof',
+        () {
+          final HomeState calculatedState = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 1800,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: 1850.0,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: true,
+          );
+
+          expect(calculatedState.hasCalculatedPortionControl, isTrue);
+        },
+      );
+    });
   });
 }

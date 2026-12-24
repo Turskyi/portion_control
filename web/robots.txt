@@ -2,3 +2,10 @@ User-agent: *
 Allow: /
 
 Sitemap: https://portioncontrol.ca/sitemap.xml
+Sitemap: https://portioncontrol.turskyi.com/sitemap.xml
+Sitemap: https://en.portioncontrol.ca/sitemap.xml
+Sitemap: https://fr.portioncontrol.ca/sitemap.xml
+Sitemap: https://uk.portioncontrol.ca/sitemap.xml
+Sitemap: https://en.portioncontrol.turskyi.com/sitemap.xml
+Sitemap: https://fr.portioncontrol.turskyi.com/sitemap.xml
+Sitemap: https://uk.portioncontrol.turskyi.com/sitemap.xml

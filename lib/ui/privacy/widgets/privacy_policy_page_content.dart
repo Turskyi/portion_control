@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_translate/flutter_translate.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/ui/widgets/responsive_content.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -17,12 +17,6 @@ class PrivacyPolicyPageContent extends StatelessWidget {
     final double? titleMediumFontSize = textTheme.titleMedium?.fontSize;
     final double? titleLargeFontSize = textTheme.titleLarge?.fontSize;
 
-    final Map<String, Style> htmlStyles = <String, Style>{
-      'p': Style(fontSize: FontSize(titleMediumFontSize ?? 16.0)),
-      'li': Style(fontSize: FontSize(titleMediumFontSize ?? 16.0)),
-      'b': Style(fontWeight: FontWeight.bold),
-    };
-
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         constants.kHorizontalIndent,
@@ -36,12 +30,12 @@ class PrivacyPolicyPageContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             SelectionArea(
-              child: Html(
-                data: translate(
+              child: HtmlWidget(
+                translate(
                   'privacy_policy.content_html',
-                  args: <String, Object?>{'appName': constants.appName},
+                  args: <String, Object?>{'appName': constants.kAppName},
                 ),
-                style: htmlStyles,
+                textStyle: textTheme.titleMedium,
               ),
             ),
             Text(

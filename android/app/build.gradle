@@ -1,7 +1,7 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin
+    // Gradle plugins.
     id "dev.flutter.flutter-gradle-plugin"
     id 'org.jetbrains.kotlin.plugin.compose'
     id 'com.google.gms.google-services'
@@ -18,20 +18,36 @@ if (keyPropertiesFile.exists()) {
 }
 
 // Debug environment variables.
-def signingKeyDebugPath = keyProperties.getProperty('dev.SIGNING_KEY_DEBUG_PATH') ?: rootProject.SIGNING_KEY_DEBUG_PATH
-def signingKeyDebugPassword = keyProperties.getProperty('dev.SIGNING_KEY_DEBUG_PASSWORD') ?: rootProject.SIGNING_KEY_DEBUG_PASSWORD
-def signingKeyDebugKey = keyProperties.getProperty('dev.SIGNING_KEY_DEBUG_KEY') ?: rootProject.SIGNING_KEY_DEBUG_KEY
-def signingKeyDebugKeyPassword = keyProperties.getProperty('dev.SIGNING_KEY_DEBUG_KEY_PASSWORD') ?: rootProject.SIGNING_KEY_DEBUG_KEY_PASSWORD
+def signingKeyDebugPath = keyProperties.getProperty(
+        'dev.SIGNING_KEY_DEBUG_PATH',
+) ?: rootProject.SIGNING_KEY_DEBUG_PATH
+def signingKeyDebugPassword = keyProperties.getProperty(
+        'dev.SIGNING_KEY_DEBUG_PASSWORD',
+) ?: rootProject.SIGNING_KEY_DEBUG_PASSWORD
+def signingKeyDebugKey = keyProperties.getProperty(
+        'dev.SIGNING_KEY_DEBUG_KEY',
+) ?: rootProject.SIGNING_KEY_DEBUG_KEY
+def signingKeyDebugKeyPassword = keyProperties.getProperty(
+        'dev.SIGNING_KEY_DEBUG_KEY_PASSWORD',
+) ?: rootProject.SIGNING_KEY_DEBUG_KEY_PASSWORD
 
 // Release environment variables.
-def signingKeyReleasePath = keyProperties.getProperty('production.SIGNING_KEY_RELEASE_PATH') ?: rootProject.SIGNING_KEY_RELEASE_PATH
-def signingKeyReleasePassword = keyProperties.getProperty('production.SIGNING_KEY_RELEASE_PASSWORD') ?: rootProject.SIGNING_KEY_RELEASE_PASSWORD
-def signingKeyReleaseKey = keyProperties.getProperty('production.SIGNING_KEY_RELEASE_KEY') ?: rootProject.SIGNING_KEY_RELEASE_KEY
-def signingKeyReleaseKeyPassword = keyProperties.getProperty('production.SIGNING_KEY_RELEASE_KEY_PASSWORD') ?: rootProject.SIGNING_KEY_RELEASE_KEY_PASSWORD
+def signingKeyReleasePath = keyProperties.getProperty(
+        'production.SIGNING_KEY_RELEASE_PATH',
+) ?: rootProject.SIGNING_KEY_RELEASE_PATH
+def signingKeyReleasePassword = keyProperties.getProperty(
+        'production.SIGNING_KEY_RELEASE_PASSWORD',
+) ?: rootProject.SIGNING_KEY_RELEASE_PASSWORD
+def signingKeyReleaseKey = keyProperties.getProperty(
+        'production.SIGNING_KEY_RELEASE_KEY',
+) ?: rootProject.SIGNING_KEY_RELEASE_KEY
+def signingKeyReleaseKeyPassword = keyProperties.getProperty(
+        'production.SIGNING_KEY_RELEASE_KEY_PASSWORD',
+) ?: rootProject.SIGNING_KEY_RELEASE_KEY_PASSWORD
 
 android {
     namespace = rootProject.applicationId
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -42,13 +58,14 @@ android {
 
     kotlinOptions {
         //noinspection GrDeprecatedAPIUsage
-        jvmTarget = JavaVersion.VERSION_1_8
+        jvmTarget = '1.8'
     }
 
     defaultConfig {
         applicationId = rootProject.applicationId
         // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // For more information, see:
+        // https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -131,7 +148,7 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
-    implementation 'androidx.glance:glance-appwidget:1.1.1'
-    implementation 'com.google.firebase:firebase-analytics:23.0.0'
-    implementation 'com.google.firebase:firebase-crashlytics:20.0.3'
+    implementation 'androidx.glance:glance-appwidget:1.2.0'
+    implementation 'com.google.firebase:firebase-analytics:24.0.0'
+    implementation 'com.google.firebase:firebase-crashlytics:21.1.1'
 }

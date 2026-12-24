@@ -111,8 +111,7 @@ class FoodEntriesColumn extends StatelessWidget {
               else if (isWeightBelowHealthy &&
                   isWeightDecreasingOrSame &&
                   totalConsumedToday < portionControl &&
-                  portionControl != constants.kMaxDailyFoodLimit &&
-                  portionControl != constants.kSafeMinimumFoodIntakeG)
+                  state.hasCalculatedPortionControl)
                 Text(
                   '${translate('food_entry.must_eat_at_least_prefix')}'
                   '${state.formattedRemainingFood}$gramsSuffix'
@@ -120,7 +119,7 @@ class FoodEntriesColumn extends StatelessWidget {
                   style: textTheme.bodyMedium,
                 )
               else if (totalConsumedToday < portionControl &&
-                  portionControl != constants.kMaxDailyFoodLimit)
+                  state.hasCalculatedPortionControl)
                 Text(
                   '${translate('food_entry.can_eat_prefix')}'
                   '${state.formattedRemainingFood}'

@@ -10,6 +10,7 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:portion_control/domain/enums/feedback_rating.dart';
 import 'package:portion_control/domain/enums/feedback_type.dart';
 import 'package:portion_control/domain/enums/gender.dart';
@@ -30,6 +31,7 @@ import 'package:portion_control/res/enums/home_widget_keys.dart';
 import 'package:portion_control/services/feedback_email_service.dart';
 import 'package:portion_control/services/home_widget_service.dart';
 import 'package:portion_control/ui/home/widgets/body_weight_line_chart.dart';
+import 'package:portion_control/ui/widgets/midpoint_diagram.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 part 'home_event.dart';
@@ -49,17 +51,22 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControl: _userPreferencesRepository.getLastPortionControl(),
           date: DateTime.now(),
           userDetails: _userPreferencesRepository.getUserDetails(),
+          isLocalStorageNoticeDismissed: _userPreferencesRepository
+              .isLocalStorageNoticeDismissed(),
         ),
       ) {
     on<LoadEntries>(_loadEntries);
+    on<DismissLocalStorageNotice>(_dismissLocalStorageNotice);
     on<UpdateHeight>(_updateHeight);
     on<UpdateDateOfBirth>(_updateDateOfBirth);
     on<UpdateGender>(_updateGender);
+    on<UpdateHeightRecordPhoto>(_updateHeightRecordPhoto);
+    on<RemoveHeightRecordPhoto>(_removeHeightRecordPhoto);
     on<SubmitDetails>(_submitDetails);
     on<EditDetails>(_setDetailsToEditMode);
+    on<SubmitBodyWeight>(_submitBodyWeight);
     on<UpdateBodyWeight>(_updateBodyWeightState);
     on<UpdateFoodWeight>(_updateFoodWeightState);
-    on<SubmitBodyWeight>(_submitBodyWeight);
     on<AddFoodEntry>(_submitFoodWeight);
     on<EditBodyWeight>(_setBodyWeightToEditMode);
     on<EditFoodEntry>(_setFoodWeightToEditMode);
@@ -86,6 +93,19 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   // Store the previous state.
   HomeState? _previousState;
 
+  Future<void> _dismissLocalStorageNotice(
+    DismissLocalStorageNotice event,
+    Emitter<HomeState> emit,
+  ) async {
+    await _userPreferencesRepository.saveLocalStorageNoticeDismissed();
+    final HomeState currentState = state;
+    if (currentState is HomeLoading) {
+      emit(currentState.copyWith(isLocalStorageNoticeDismissed: true));
+    } else if (currentState is HomeLoaded) {
+      emit(currentState.copyWith(isLocalStorageNoticeDismissed: true));
+    }
+  }
+
   FutureOr<void> _loadEntries(
     LoadEntries event,
     Emitter<HomeState> emit,
@@ -93,6 +113,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final UserDetails userDetails = _userPreferencesRepository.getUserDetails();
     final Language language = _userPreferencesRepository.getLanguage();
     final DateTime now = DateTime.now();
+    final bool isLocalStorageNoticeDismissed = _userPreferencesRepository
+        .isLocalStorageNoticeDismissed();
 
     if (userDetails.isNotEmpty) {
       emit(
@@ -106,6 +128,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
       final BodyWeight todayBodyWeightEntry = await _bodyWeightRepository
@@ -122,6 +145,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
       final double totalConsumedYesterday = await _foodWeightRepository
@@ -138,6 +162,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
       try {
@@ -146,12 +171,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
         double portionControl = constants.kMaxDailyFoodLimit;
 
-        final double minConsumptionIfWeightIncreased =
-            await _userPreferencesRepository
-                .getMinConsumptionWhenWeightIncreased();
-
         final bool hasWeightIncreaseProof = await _bodyWeightRepository
             .hasWeightIncreaseProof();
+        final bool hasWeightDecreaseProof = await _bodyWeightRepository
+            .hasWeightDecreaseProof();
 
         if (bodyWeightEntries.isNotEmpty) {
           final BodyWeight lastSavedBodyWeightEntry = bodyWeightEntries.last;
@@ -169,9 +192,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             lastSavedBodyWeightEntry.weight,
           );
 
-          if (isWeightAboveMidpoint) {
-            portionControl = minConsumptionIfWeightIncreased;
-          } else if (isWeightBelowMidpoint) {
+          if (isWeightAboveMidpoint && hasWeightIncreaseProof) {
+            portionControl = await _userPreferencesRepository
+                .getMinConsumptionWhenWeightIncreased();
+          } else if (isWeightBelowMidpoint && hasWeightDecreaseProof) {
             portionControl = await _userPreferencesRepository
                 .getMaxConsumptionWhenWeightDecreased();
           }
@@ -209,9 +233,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               date: now,
               hasWeightIncreaseProof: hasWeightIncreaseProof,
               portionControl: portionControl,
+              isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
             ),
           );
-        } else if (todayBodyWeight > constants.minBodyWeight) {
+        } else if (todayBodyWeight > constants.kMinBodyWeight) {
           final bool isMealsConfirmed =
               _userPreferencesRepository.isMealsConfirmedForToday;
           if (todayFoodWeightEntries.isNotEmpty) {
@@ -227,6 +252,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: now,
                 hasWeightIncreaseProof: hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
               ),
             );
           } else {
@@ -242,6 +268,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: now,
                 hasWeightIncreaseProof: hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
               ),
             );
           }
@@ -260,6 +287,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               language: language,
               date: now,
               hasWeightIncreaseProof: hasWeightIncreaseProof,
+              isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
             ),
           );
         }
@@ -277,6 +305,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             language: language,
             date: now,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -292,6 +321,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: now,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -317,6 +347,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -332,6 +363,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -355,6 +387,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -370,6 +403,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -389,6 +423,76 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
+      ),
+    );
+  }
+
+  FutureOr<void> _updateHeightRecordPhoto(
+    UpdateHeightRecordPhoto event,
+    Emitter<HomeState> emit,
+  ) async {
+    final String sourcePath = event.path;
+    String finalPath = sourcePath;
+    try {
+      final Directory appDir = await getApplicationDocumentsDirectory();
+      final Directory photosDir = Directory('${appDir.path}/height_records');
+      if (!await photosDir.exists()) {
+        await photosDir.create(recursive: true);
+      }
+      final String extension = sourcePath.contains('.')
+          ? sourcePath.substring(sourcePath.lastIndexOf('.'))
+          : '.jpg';
+      final String fileName =
+          'height_record_${DateTime.now().millisecondsSinceEpoch}$extension';
+      final File savedFile = await File(
+        sourcePath,
+      ).copy('${photosDir.path}/$fileName');
+      finalPath = savedFile.path;
+    } catch (e) {
+      debugPrint('Error saving height record photo copy: $e');
+    }
+
+    await _userPreferencesRepository.saveHeightRecordPhotoPath(finalPath);
+    final UserDetails updatedDetails = state.userDetails.copyWith(
+      heightRecordPhotoPath: finalPath,
+    );
+    emit(
+      DetailsUpdateState(
+        userDetails: updatedDetails,
+        bodyWeight: state.bodyWeight,
+        bodyWeightEntries: state.bodyWeightEntries,
+        foodEntries: state.foodEntries,
+        yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+        language: state.language,
+        date: state.date,
+        hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
+      ),
+    );
+  }
+
+  FutureOr<void> _removeHeightRecordPhoto(
+    RemoveHeightRecordPhoto event,
+    Emitter<HomeState> emit,
+  ) async {
+    await _userPreferencesRepository.deleteHeightRecordPhotoPath();
+    final UserDetails updatedDetails = state.userDetails.copyWith(
+      heightRecordPhotoPath: null,
+    );
+    emit(
+      DetailsUpdateState(
+        userDetails: updatedDetails,
+        bodyWeight: state.bodyWeight,
+        bodyWeightEntries: state.bodyWeightEntries,
+        foodEntries: state.foodEntries,
+        yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+        language: state.language,
+        date: state.date,
+        hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -411,6 +515,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -426,6 +531,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -463,6 +569,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } else {
@@ -479,6 +586,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -496,14 +604,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       final Gender gender = state.gender;
 
       if (height < constants.kMinUserHeight ||
-          height > constants.maxUserHeight) {
+          height > constants.kMaxUserHeight) {
         emit(
           DetailsError(
             errorMessage: translate(
               'error.height_range',
               args: <String, Object?>{
                 'minHeight': constants.kMinUserHeight,
-                'maxHeight': constants.maxUserHeight,
+                'maxHeight': constants.kMaxUserHeight,
               },
             ),
             bodyWeight: state.bodyWeight,
@@ -515,9 +623,31 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
         // Exit early if height validation fails.
+        return;
+      }
+
+      final Gender finalGender = state.isMinor ? gender : Gender.preferNotToSay;
+
+      if (state.isMinor && !finalGender.isMaleOrFemale) {
+        emit(
+          GenderError(
+            errorMessage: translate('error.gender_required_for_minors'),
+            bodyWeight: state.bodyWeight,
+            userDetails: state.userDetails,
+            bodyWeightEntries: state.bodyWeightEntries,
+            foodEntries: state.foodEntries,
+            yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+            language: language,
+            date: state.date,
+            hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
+          ),
+        );
         return;
       }
 
@@ -533,7 +663,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             );
 
         if (isDetailsSaved) {
-          if (state.bodyWeight > constants.minBodyWeight) {
+          if (state.bodyWeight > constants.kMinBodyWeight) {
             final bool isMealsConfirmed =
                 _userPreferencesRepository.isMealsConfirmedForToday;
             emit(
@@ -548,6 +678,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: state.date,
                 hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed:
+                    state.isLocalStorageNoticeDismissed,
               ),
             );
           } else {
@@ -562,6 +694,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 hasWeightIncreaseProof: state.hasWeightIncreaseProof,
                 portionControl: state.portionControl,
                 yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+                isLocalStorageNoticeDismissed:
+                    state.isLocalStorageNoticeDismissed,
               ),
             );
           }
@@ -578,6 +712,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               date: state.date,
               hasWeightIncreaseProof: state.hasWeightIncreaseProof,
               portionControl: state.portionControl,
+              isLocalStorageNoticeDismissed:
+                  state.isLocalStorageNoticeDismissed,
             ),
           );
         }
@@ -599,6 +735,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -620,6 +757,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -630,7 +768,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     final Language language = _userPreferencesRepository.getLanguage();
-    if (event.bodyWeight > constants.minBodyWeight) {
+    if (event.bodyWeight > constants.kMinBodyWeight) {
       // `event.bodyWeight` and `state.bodyWeight` should be the same,
       // because we send it like this `SubmitBodyWeight(state.bodyWeight)`.
       final double bodyWeight = state.bodyWeight;
@@ -664,6 +802,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               date: now,
               hasWeightIncreaseProof: state.hasWeightIncreaseProof,
               portionControl: state.portionControl,
+              isLocalStorageNoticeDismissed:
+                  state.isLocalStorageNoticeDismissed,
             ),
           );
         } else {
@@ -682,16 +822,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
           double portionControl = constants.kMaxDailyFoodLimit;
 
-          final double minConsumptionIfWeightIncreased =
-              await _userPreferencesRepository
-                  .getMinConsumptionWhenWeightIncreased();
-
           final bool hasWeightIncreaseProof = await _bodyWeightRepository
               .hasWeightIncreaseProof();
+          final bool hasWeightDecreaseProof = await _bodyWeightRepository
+              .hasWeightDecreaseProof();
 
-          if (isWeightAboveMidpoint) {
-            portionControl = minConsumptionIfWeightIncreased;
-          } else if (isWeightBelowMidpoint) {
+          if (isWeightAboveMidpoint && hasWeightIncreaseProof) {
+            portionControl = await _userPreferencesRepository
+                .getMinConsumptionWhenWeightIncreased();
+          } else if (isWeightBelowMidpoint && hasWeightDecreaseProof) {
             portionControl = await _userPreferencesRepository
                 .getMaxConsumptionWhenWeightDecreased();
           }
@@ -748,6 +887,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               language: language,
               date: state.date,
               hasWeightIncreaseProof: hasWeightIncreaseProof,
+              isLocalStorageNoticeDismissed:
+                  state.isLocalStorageNoticeDismissed,
             ),
           );
         }
@@ -770,6 +911,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
             portionControl: state.portionControl,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -783,7 +925,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         BodyWeightError(
           errorMessage: translate(
             'error.body_weight_too_low',
-            args: <String, Object?>{'minBodyWeight': constants.minBodyWeight},
+            args: <String, Object?>{'minBodyWeight': constants.kMinBodyWeight},
           ),
           bodyWeight: state.bodyWeight,
           userDetails: state.userDetails,
@@ -794,6 +936,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -831,6 +974,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             language: language,
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       } catch (error, stackTrace) {
@@ -852,6 +996,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             language: language,
             date: state.date,
             hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+            isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
           ),
         );
       }
@@ -869,6 +1014,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -902,6 +1048,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 language: language,
                 date: state.date,
                 hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+                isLocalStorageNoticeDismissed:
+                    state.isLocalStorageNoticeDismissed,
               ),
             );
           });
@@ -921,6 +1069,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -945,6 +1094,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -965,6 +1115,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
         portionControl: state.portionControl,
         yesterdayConsumedTotal: state.yesterdayConsumedTotal,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -989,6 +1140,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         language: language,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1011,6 +1163,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: false,
           portionControl: 0,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } catch (error) {
@@ -1026,6 +1179,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -1050,6 +1204,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           language: language,
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     } catch (error) {
@@ -1065,6 +1220,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           date: state.date,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
           portionControl: state.portionControl,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
     }
@@ -1089,11 +1245,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final List<BodyWeight> bodyWeightEntries = await _bodyWeightRepository
         .getAllBodyWeightEntries();
 
-    final double minConsumptionIfWeightIncreased =
-        await _userPreferencesRepository.getMinConsumptionWhenWeightIncreased();
-
     final bool hasWeightIncreaseProof = await _bodyWeightRepository
         .hasWeightIncreaseProof();
+    final bool hasWeightDecreaseProof = await _bodyWeightRepository
+        .hasWeightDecreaseProof();
 
     double portionControl = constants.kMaxDailyFoodLimit;
 
@@ -1109,9 +1264,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           lastSavedBodyWeightEntry.weight,
         );
 
-        if (isWeightAboveMidpoint) {
-          portionControl = minConsumptionIfWeightIncreased;
-        } else if (isWeightBelowMidpoint) {
+        if (isWeightAboveMidpoint && hasWeightIncreaseProof) {
+          portionControl = await _userPreferencesRepository
+              .getMinConsumptionWhenWeightIncreased();
+        } else if (isWeightBelowMidpoint && hasWeightDecreaseProof) {
           portionControl = await _userPreferencesRepository
               .getMaxConsumptionWhenWeightDecreased();
         }
@@ -1147,6 +1303,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         language: language,
         date: now,
         hasWeightIncreaseProof: hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1168,6 +1325,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         language: language,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
   }
@@ -1208,6 +1366,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         portionControl: state.portionControl,
         date: state.date,
         hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+        isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
       ),
     );
     final UserFeedback feedback = event.feedback;
@@ -1238,31 +1397,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         );
 
       try {
-        if (kIsWeb) {
-          // Handle email sending on the web using a `mailto` link.
-          final Uri emailLaunchUri = Uri(
-            scheme: constants.kMailToScheme,
-            path: constants.supportEmail,
-            queryParameters: <String, String>{
-              constants.kSubjectParameter:
-                  '${translate('feedback.appFeedback')}: '
-                  '${packageInfo.appName}',
-              constants.kBodyParameter: feedbackBody.toString(),
-            },
-          );
+        final String screenshotFilePath = feedback.screenshot.isNotEmpty
+            ? await _writeImageToStorage(feedback.screenshot)
+            : '';
 
-          if (await canLaunchUrl(emailLaunchUri)) {
-            await launchUrl(emailLaunchUri);
-          } else {
-            add(ErrorEvent(translate('error.unexpectedError')));
-          }
-        } else {
-          await _feedbackEmailService.sendFeedbackEmail(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            text: feedbackBody.toString(),
-          );
-        }
+        await _feedbackEmailService.sendFeedbackEmail(
+          subject:
+              '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
+          text: feedbackBody.toString(),
+          attachmentPath: screenshotFilePath,
+        );
       } catch (error, stackTrace) {
         debugPrint(
           'Error in $runtimeType in `onError`: $error.\n'
@@ -1288,9 +1432,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     UpdateDeviceHomeWidgetEvent event,
     Emitter<HomeState> emit,
   ) async {
-    // Check if the platform is web OR macOS. If so, return early.
-    // See issue: https://github.com/ABausG/home_widget/issues/137.
-    if (!kIsWeb && !Platform.isMacOS) {
+    if (!kIsWeb) {
       final BodyWeight todayBodyWeight = await _bodyWeightRepository
           .getTodayBodyWeight();
 
@@ -1303,7 +1445,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       );
 
       try {
-        _homeWidgetService.setAppGroupId(constants.appleAppGroupId);
+        final String appGroupId = Platform.isMacOS
+            ? constants.kMacOsAppGroupId
+            : constants.kAppleAppGroupId;
+
+        _homeWidgetService.setAppGroupId(appGroupId);
 
         _homeWidgetService.saveWidgetData<String>(
           HomeWidgetKey.locale.stringValue,
@@ -1320,9 +1466,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControlSummary.consumed.toString(),
         );
 
+        final String widgetPortionControlText =
+            state.hasCalculatedPortionControl
+            ? portionControlSummary.portionControl.toString()
+            : '';
+
         _homeWidgetService.saveWidgetData<String>(
           HomeWidgetKey.portionControl.stringValue,
-          portionControlSummary.portionControl.toString(),
+          widgetPortionControlText,
         );
 
         _homeWidgetService.saveWidgetData<String>(
@@ -1336,34 +1487,125 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControlSummary.recommendation,
         );
 
-        if (state.bodyWeightEntries.length > 1) {
-          // Line Chart of Body Weight trends for the last two weeks.
-          await _homeWidgetService.renderFlutterWidget(
-            MediaQuery(
-              data: const MediaQueryData(
-                // Logical pixels for the chart rendering.
-                size: Size(400, 200),
-              ),
-              child: BodyWeightLineChart(
-                bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
-              ),
-            ),
-            // This is the logical size for the home_widget plugin.
-            logicalSize: const Size(400, 200),
-            key: HomeWidgetKey.image.stringValue,
-          );
-        }
+        if (Platform.isMacOS) {
+          if (state.hasValidHeightForMidpoint && todayBodyWeight.weight > 0) {
+            final (
+              double minHealthyWeight,
+              double maxHealthyWeight,
+            ) = BmiCategory.healthyWeightRange(
+              state.heightInCm,
+              ageInYears: state.age,
+              gender: state.gender,
+            );
 
-        _homeWidgetService.updateWidget(
-          name: 'PortionControlWidget',
-          iOSName: constants.iOSWidgetName,
-          androidName: constants.kAndroidWidgetName,
-        );
-        if (Platform.isAndroid) {
+            await _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(400, 140),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: MidpointDiagram(
+                      currentWeight: todayBodyWeight.weight,
+                      midpointWeight: state.midpointWeight,
+                      minHealthyWeight: minHealthyWeight,
+                      maxHealthyWeight: maxHealthyWeight,
+                    ),
+                  ),
+                ),
+              ),
+              logicalSize: const Size(400, 140),
+              key: HomeWidgetKey.imageMidpoint.stringValue,
+            );
+          }
+
+          if (state.bodyWeightEntries.length > 1) {
+            await _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(400, 55),
+                ),
+                child: SizedBox(
+                  width: 400,
+                  height: 55,
+                  child: BodyWeightLineChart(
+                    bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+                  ),
+                ),
+              ),
+              logicalSize: const Size(400, 55),
+              key: HomeWidgetKey.imageLineChart.stringValue,
+            );
+          }
+
           _homeWidgetService.updateWidget(
-            qualifiedAndroidName:
-                'com.turskyi.portion_control.glance.HomeWidgetReceiver',
+            name: constants.kMacOsWidgetName,
+            iOSName: constants.kMacOsWidgetName,
           );
+        } else {
+          if (state.hasValidHeightForMidpoint && todayBodyWeight.weight > 0) {
+            final (
+              double minHealthyWeight,
+              double maxHealthyWeight,
+            ) = BmiCategory.healthyWeightRange(
+              state.heightInCm,
+              ageInYears: state.age,
+              gender: state.gender,
+            );
+
+            await _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(400, 140),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: MidpointDiagram(
+                      currentWeight: todayBodyWeight.weight,
+                      midpointWeight: state.midpointWeight,
+                      minHealthyWeight: minHealthyWeight,
+                      maxHealthyWeight: maxHealthyWeight,
+                    ),
+                  ),
+                ),
+              ),
+              logicalSize: const Size(400, 140),
+              key: HomeWidgetKey.image.stringValue,
+            );
+          } else {
+            if (state.bodyWeightEntries.length > 1) {
+              // Line Chart of Body Weight trends for the last two weeks.
+              await _homeWidgetService.renderFlutterWidget(
+                MediaQuery(
+                  data: const MediaQueryData(
+                    // Logical pixels for the chart rendering.
+                    size: Size(400, 200),
+                  ),
+                  child: BodyWeightLineChart(
+                    bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+                  ),
+                ),
+                // This is the logical size for the home_widget plugin.
+                logicalSize: const Size(400, 200),
+                key: HomeWidgetKey.image.stringValue,
+              );
+            }
+          }
+
+          _homeWidgetService.updateWidget(
+            name: constants.kAndroidWidgetName,
+            iOSName: constants.kIosWidgetName,
+            androidName: constants.kAndroidWidgetName,
+          );
+          if (Platform.isAndroid) {
+            _homeWidgetService.updateWidget(
+              qualifiedAndroidName: constants.kQualifiedAndroidWidgetName,
+            );
+          }
         }
       } catch (e) {
         debugPrint('Failed to update home screen widget: $e');
@@ -1410,10 +1652,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   Future<void> _triggerHomeWidgetUpdate() async {
-    // Only add the event if it's NOT web AND NOT macOS.
-    // For context, see issue:
-    // https://github.com/ABausG/home_widget/issues/137.
-    if (!kIsWeb && !Platform.isMacOS) {
+    if (!kIsWeb) {
       add(const UpdateDeviceHomeWidgetEvent());
     }
   }
@@ -1535,9 +1774,19 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           bodyWeightEntries: state.bodyWeightEntries,
           foodEntries: state.foodEntries,
           hasWeightIncreaseProof: state.hasWeightIncreaseProof,
+          isLocalStorageNoticeDismissed: state.isLocalStorageNoticeDismissed,
         ),
       );
       add(const LoadEntries());
     }
+  }
+
+  Future<String> _writeImageToStorage(Uint8List feedbackScreenshot) async {
+    final Directory output = await getTemporaryDirectory();
+    final String screenshotFilePath =
+        '${output.path}/${constants.kFeedbackScreenshotFileName}';
+    final File screenshotFile = File(screenshotFilePath);
+    await screenshotFile.writeAsBytes(feedbackScreenshot);
+    return screenshotFilePath;
   }
 }

@@ -52,13 +52,20 @@ class PortionControlMessage extends StatelessWidget {
               'portion_control_status.grams_suffix_with_emoji',
             );
 
-            return MessageWithInfo(
-              text: '$prefix$limitValue$suffix',
-              style: titleMediumStyle,
-              showInfo:
-                  portionControl == constants.kAbsoluteMinimumFoodIntakeG ||
-                  portionControl == constants.kMaxDailyFoodLimit ||
-                  portionControl == constants.kSafeMinimumFoodIntakeG,
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: <Widget>[
+                MessageWithInfo(
+                  text: '$prefix$limitValue$suffix',
+                  style: titleMediumStyle,
+                  showInfo: true,
+                ),
+                Text(
+                  translate('portion_control_status.limit_explanation_hint'),
+                  style: textTheme.bodySmall,
+                ),
+              ],
             );
           }
         } else if (isWeightIncreasing && isWeightAboveMidpoint) {
@@ -100,8 +107,7 @@ class PortionControlMessage extends StatelessWidget {
                   '$useAsReferenceSuffix',
                   style: textTheme.bodyMedium,
                 )
-              else if (portionControl > constants.kSafeMinimumFoodIntakeG &&
-                  portionControl < constants.kMaxDailyFoodLimit)
+              else if (state.hasCalculatedPortionControl)
                 Text(
                   '${state.previousPortionControlInfo}\n'
                   '$useAsReferenceSuffix',
@@ -139,8 +145,7 @@ class PortionControlMessage extends StatelessWidget {
         } else if (state.isWeightDecreasingOrSame && isWeightBelowHealthy) {
           if (state.isMealsConfirmedForToday &&
               portionControl > constants.kSafeMinimumFoodIntakeG) {
-            if (portionControl != constants.kMaxDailyFoodLimit &&
-                portionControl != constants.kSafeMinimumFoodIntakeG) {
+            if (state.hasCalculatedPortionControl) {
               final String prefix = translate(
                 'portion_control_status.warning_weight_dropping_prefix',
               );
@@ -151,10 +156,7 @@ class PortionControlMessage extends StatelessWidget {
               return MessageWithInfo(
                 text: '$prefix${state.formattedPortionControl}$suffix',
                 style: titleMediumStyle,
-                showInfo:
-                    portionControl == constants.kAbsoluteMinimumFoodIntakeG ||
-                    portionControl == constants.kMaxDailyFoodLimit ||
-                    portionControl == constants.kSafeMinimumFoodIntakeG,
+                showInfo: true,
               );
             }
           } else {

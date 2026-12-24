@@ -36,12 +36,34 @@ class LocalDataSource {
   static const String _weightReminderEnabledKey = 'weight_reminder_enabled';
   static const String _weightReminderTimeKey = 'weight_reminder_time';
   static const String _themeModeKey = 'theme_mode';
+  static const String _heightRecordPhotoPathKey = 'height_record_photo_path';
+  static const String _localStorageNoticeDismissedKey =
+      'local_storage_notice_dismissed';
+
+  bool isLocalStorageNoticeDismissed() {
+    return _preferences.getBool(_localStorageNoticeDismissedKey) ?? false;
+  }
+
+  Future<bool> saveLocalStorageNoticeDismissed() {
+    return _preferences.setBool(_localStorageNoticeDismissedKey, true);
+  }
 
   double? getHeight() => _preferences.getDouble(_heightKey);
 
   int? getAge() => _preferences.getInt(_ageKey);
 
   String? getGender() => _preferences.getString(_genderKey);
+
+  String? getHeightRecordPhotoPath() =>
+      _preferences.getString(_heightRecordPhotoPathKey);
+
+  Future<bool> saveHeightRecordPhotoPath(String path) {
+    return _preferences.setString(_heightRecordPhotoPathKey, path);
+  }
+
+  Future<bool> deleteHeightRecordPhotoPath() {
+    return _preferences.remove(_heightRecordPhotoPathKey);
+  }
 
   /// Get Date of Birth from [SharedPreferences].
   DateTime? getDateOfBirth() {
@@ -595,5 +617,12 @@ class LocalDataSource {
     final double minConsumptionIfWeightIncreased = await _appDatabase
         .getMinConsumptionWhenWeightIncreased();
     return minConsumptionIfWeightIncreased < constants.kMaxDailyFoodLimit;
+  }
+
+  Future<bool> hasWeightDecreaseProof() async {
+    final double maxConsumptionWhenWeightDecreased = await _appDatabase
+        .getMaxConsumptionWhenWeightDecreased();
+    return maxConsumptionWhenWeightDecreased >
+        constants.kSafeMinimumFoodIntakeG;
   }
 }

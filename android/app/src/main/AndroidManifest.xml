@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="com.turskyi.portion_control"
-    android:versionCode="23"
-    android:versionName="1.2.3">
+    android:versionCode="25"
+    android:versionName="1.2.5">
 
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -74,6 +74,9 @@
                     android:host="portioncontrol.ca"
                     android:scheme="https" />
                 <data
+                    android:host="portioncontrol.turskyi.com"
+                    android:scheme="https" />
+                <data
                     android:host="en.portioncontrol.ca"
                     android:scheme="https" />
                 <data
@@ -81,6 +84,15 @@
                     android:scheme="https" />
                 <data
                     android:host="uk.portioncontrol.ca"
+                    android:scheme="https" />
+                <data
+                    android:host="en.portioncontrol.turskyi.com"
+                    android:scheme="https" />
+                <data
+                    android:host="fr.portioncontrol.turskyi.com"
+                    android:scheme="https" />
+                <data
+                    android:host="uk.portioncontrol.turskyi.com"
                     android:scheme="https" />
             </intent-filter>
         </activity>

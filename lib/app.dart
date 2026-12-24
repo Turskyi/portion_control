@@ -6,11 +6,9 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:portion_control/application_services/blocs/menu/menu_bloc.dart';
 import 'package:portion_control/di/dependencies_scope.dart';
-import 'package:portion_control/env/env.dart';
 import 'package:portion_control/res/constants/constants.dart' as constants;
 import 'package:portion_control/res/resources.dart';
 import 'package:portion_control/router/navigator.dart';
-import 'package:resend/resend.dart';
 
 class App extends StatelessWidget {
   const App({
@@ -22,7 +20,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Resend(apiKey: Env.resendApiKey);
     final LocalizationDelegate localizationDelegate = LocalizedApp.of(
       context,
     ).delegate;
@@ -36,7 +33,7 @@ class App extends StatelessWidget {
           builder: (BuildContext _, MenuState state) {
             return MaterialApp(
               navigatorKey: navigatorKey,
-              title: constants.appName,
+              title: constants.kAppName,
               localizationsDelegates: <LocalizationsDelegate<Object>>[
                 GlobalMaterialLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate,
@@ -49,7 +46,9 @@ class App extends StatelessWidget {
               themeMode: state.themeMode,
               theme: ThemeData(
                 brightness: Brightness.light,
-                textTheme: GoogleFonts.comfortaaTextTheme(),
+                textTheme: ThemeData.light().textTheme.apply(
+                  fontFamily: GoogleFonts.comfortaa().fontFamily,
+                ),
                 colorScheme: ColorScheme.fromSeed(
                   // Seed color for the palette.
                   seedColor: const Color(0xFFE99CBF),
@@ -71,8 +70,8 @@ class App extends StatelessWidget {
               ),
               darkTheme: ThemeData(
                 brightness: Brightness.dark,
-                textTheme: GoogleFonts.comfortaaTextTheme(
-                  ThemeData.dark().textTheme,
+                textTheme: ThemeData.dark().textTheme.apply(
+                  fontFamily: GoogleFonts.comfortaa().fontFamily,
                 ),
                 colorScheme: ColorScheme.fromSeed(
                   seedColor: const Color(0xFFE99CBF),

@@ -111,7 +111,8 @@
     "body_weight_too_low": "Body weight should not be below {minBodyWeight} kg.",
     "failed_to_submit_body_weight": "Failed to submit body weight: {errorDetails}.",
     "invalid_height": "Invalid height format",
-    "invalid_food_weight": "Invalid food weight"
+    "invalid_food_weight": "Invalid food weight",
+    "gender_required_for_minors": "Please select Male or Female for users under 18 years old."
   },
   "about_us": {
     "title": "About Us",
@@ -200,7 +201,15 @@
     "bmi_source_who_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
     "bmi_source_cdc": "CDC - About Adult BMI",
     "bmi_source_cdc_url": "https://www.cdc.gov/healthyweight/assessing/bmi/adult_bmi/index.html",
-    "midpoint_prefix": "Midpoint: "
+    "midpoint_prefix": "Midpoint: ",
+    "user_details_info_tooltip": "Calculation and gender information",
+    "user_details_info_title": "How Healthy Weight & Gender are Used",
+    "user_details_info_description": "• Adults (18+):\nCalculated using height and weight only:\nHealthy Weight = 18.5 to 24.9 × Height(m)²\nGender is saved in your profile, but is not used in the adult formula.\n\n• Children & Teens (2–17):\nCalculated using age, height, and biological sex:\n1. Male uses the CDC/WHO Boys' growth chart; Female uses the Girls' growth chart.\n2. The chart provides the minimum and maximum recommended healthy BMI for their exact age and sex.\n3. Healthy Weight = [Minimum Healthy BMI from chart × Height(m)², Maximum Healthy BMI from chart × Height(m)²].",
+    "growth_chart_expansion_title": "View CDC/WHO Pediatric Growth Chart Data",
+    "growth_chart_col_age": "Age",
+    "growth_chart_col_boys": "Boys (Min – Max BMI)",
+    "growth_chart_col_girls": "Girls (Min – Max BMI)",
+    "growth_chart_years_old_suffix": "y/o"
   },
   "home_page": {
     "enter_weight_instruction": "👉 Enter weight before your first meal.",
@@ -224,7 +233,8 @@
     "use_as_reference_suffix": "\nUse this as a reference today!",
     "weight_increasing_good": "📈 Your weight is increasing, which is good! 💪 Ensure you eat nutritious meals to reach a healthy weight. 🥗🍞",
     "warning_weight_dropping_prefix": "⚠️ Warning: Your weight is dropping below the healthy range! ❗\nConsider increasing your food intake. 🍔🍚\n🍽️ Minimum intake for today: ",
-    "warning_weight_dropping_general": "⚠️ Warning: Your weight is dropping below the healthy range! ❗ Consider increasing your food intake. 🍔🍚"
+    "warning_weight_dropping_general": "⚠️ Warning: Your weight is dropping below the healthy range! ❗ Consider increasing your food intake. 🍔🍚",
+    "limit_explanation_hint": "💡 If your weight goes up today, today's limit is set to what you ate yesterday."
   },
   "dialog": {
     "reset_data_title": "Reset Data",
@@ -302,7 +312,12 @@
     "label_date_of_birth": "Date of Birth",
     "label_height": "Height",
     "unit_cm": "cm",
-    "height_hint": "Height affects calculations.\nUse your most recent measured value if possible."
+    "height_hint": "Height affects calculations.\nUse your most recent measured value if possible.",
+    "height_record_recommendation": "We recommend uploading a photo of your official record, with actual number.",
+    "button_select_photo": "Select Photo from Gallery",
+    "title_most_recent_record": "Your most recent record",
+    "button_replace_photo": "Replace Photo",
+    "button_remove_photo": "Remove Photo"
   },
   "hint": {
     "enter_food_weight": "Enter food weight"
@@ -1420,6 +1435,12 @@
     "disclaimer_full": "The content is provided for educational purposes only and is not medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider before making medical decisions.",
     "what_is_portion_control_title": "What is portion control?",
     "what_is_portion_control_content": "Portion control is an approach to mindful eating based on measuring food weight in grams. In this app, portion control is represented as a numeric reference calculated from past food logs and body-weight entries. The app displays this information for self-observation only and does not provide recommendations or medical advice.",
+    "how_limits_calculated_title": "How is your daily limit calculated?",
+    "how_limits_calculated_content": "The core rule is simple: if your weight increases, your food limit for today is set to what you ate yesterday (or the food intake level recorded when your weight increased). This feedback loop helps stop weight gain without calorie counting. If your weight decreases or stays in a healthy range, your limit relaxes.",
+    "first_launch_expectation_title": "First launch & initial tracking",
+    "first_launch_expectation_content": "Personalized portion control recommendations require consistent daily logging of your body weight and food intake. When you first install the app or if tracking data is incomplete, no portion control limit is displayed on your home screen or widget until enough observations are recorded.",
+    "how_limits_work_title": "How Portion Control Limits Work",
+    "how_limits_work_content": "If your weight goes up today, today's limit is set to what you ate yesterday (or the food intake level recorded when your weight increased) to stop further weight gain.",
     "why_grams_title": "Why grams matter more than calories?",
     "why_grams_content": "Grams describe the actual amount you put on your plate. Calories can vary widely between foods; weighing in grams keeps tracking consistent and makes portion adjustments practical.",
     "how_to_weigh_title": "How to weigh food correctly?",
@@ -1441,6 +1462,23 @@
     "safety_limits_tooltip": "View safety limits information",
     "five_meals_title": "Eating 5 times per day",
     "five_meals_content": "Many nutrition experts recommend spreading food intake across the day instead of eating large meals infrequently. A common pattern is three main meals and two smaller snacks. For example: breakfast around 7–9 AM, a small snack around 10–11 AM, lunch around 12–2 PM, another snack around 3–4 PM, and dinner around 6–8 PM. This pattern helps maintain steady energy levels, prevents excessive hunger, and makes portion control easier because you are less likely to overeat at any single meal."
+  },
+  "demo_calculator": {
+    "title": "Demo & Guest Calculator",
+    "description": "Calculate BMI, healthy weight range, target midpoint, and weight offset for a friend without changing your data.",
+    "inputs_title": "Guest Physical Parameters",
+    "enter_inputs_instruction": "👉 Enter guest height and weight above to calculate midpoint analysis.",
+    "results_title": "Midpoint & Health Analysis",
+    "distance_above_midpoint": "{difference} kg above midpoint",
+    "distance_below_midpoint": "{difference} kg below midpoint",
+    "at_midpoint": "Exactly at target midpoint weight",
+    "in_healthy_range": "Within healthy weight range",
+    "above_healthy_range": "{difference} kg above healthy range",
+    "below_healthy_range": "{difference} kg below healthy range",
+    "portion_strategy_decrease": "Strategy: Gradual Portion Reduction towards midpoint",
+    "portion_strategy_increase": "Strategy: Portion Increase towards midpoint",
+    "portion_strategy_maintain": "Strategy: Maintain current portion balance",
+    "disclaimer": "In-memory demo mode. Operates isolated from your saved tracking history."
   },
   "streak": {
     "zero": "Start your first day today",

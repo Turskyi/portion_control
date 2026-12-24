@@ -193,6 +193,16 @@ class _AnimatedDrawerState extends State<AnimatedDrawer>
                     text: translate('stats.title'),
                     onTap: _navigateToStats,
                   ),
+                  AnimatedDrawerItem(
+                    icon: Icons.calculate_outlined,
+                    text: translate('demo_calculator.title'),
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoute.demoCalculator.path,
+                      );
+                    },
+                  ),
                   const Divider(),
                   AnimatedDrawerItem(
                     icon: Icons.language,

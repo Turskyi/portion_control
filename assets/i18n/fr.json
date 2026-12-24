@@ -111,7 +111,8 @@
     "body_weight_too_low": "Le poids corporel ne doit pas être inférieur à {minBodyWeight} kg.",
     "failed_to_submit_body_weight": "Échec de la soumission du poids corporel : {errorDetails}.",
     "invalid_height": "Format de taille invalide",
-    "invalid_food_weight": "Poids des aliments invalide"
+    "invalid_food_weight": "Poids des aliments invalide",
+    "gender_required_for_minors": "Veuillez sélectionner Homme ou Femme pour les utilisateurs de moins de 18 ans."
   },
   "about_us": {
     "title": "À propos de nous",
@@ -200,7 +201,15 @@
     "bmi_source_who_url": "https://www.who.int/fr/news-room/fact-sheets/detail/obesity-and-overweight",
     "bmi_source_cdc": "CDC - À propos de l'IMC adulte",
     "bmi_source_cdc_url": "https://www.cdc.gov/bmi/about/index.html",
-    "midpoint_prefix": "Point médian : "
+    "midpoint_prefix": "Point médian : ",
+    "user_details_info_tooltip": "Informations sur le calcul et le genre",
+    "user_details_info_title": "Comment le poids santé et le genre sont utilisés",
+    "user_details_info_description": "• Adultes (18+) :\nCalculé uniquement avec la taille et le poids :\nPoids santé = 18,5 à 24,9 × Taille(m)²\nLe genre est enregistré dans votre profil, mais n'est pas utilisé dans la formule adulte.\n\n• Enfants et adolescents (2–17) :\nCalculé selon l'âge, la taille et le sexe biologique :\n1. Homme utilise la courbe de croissance CDC/OMS des garçons ; Femme utilise celle des filles.\n2. La courbe indique l'IMC minimum et maximum recommandé pour leur âge et leur sexe exacts.\n3. Poids santé = [IMC Santé Minimum de la courbe × Taille(m)², IMC Santé Maximum de la courbe × Taille(m)²].",
+    "growth_chart_expansion_title": "Voir les données de la courbe de croissance CDC/OMS",
+    "growth_chart_col_age": "Âge",
+    "growth_chart_col_boys": "Garçons (IMC Min – Max)",
+    "growth_chart_col_girls": "Filles (IMC Min – Max)",
+    "growth_chart_years_old_suffix": "ans"
   },
   "home_page": {
     "enter_weight_instruction": "👉 Entrez le poids avant votre premier repas.",
@@ -224,7 +233,8 @@
     "use_as_reference_suffix": "\nUtilisez ceci comme référence aujourd'hui !",
     "weight_increasing_good": "📈 Votre poids augmente, ce qui est bien ! 💪 Assurez-vous de manger des repas nutritifs pour atteindre un poids santé. 🥗🍞",
     "warning_weight_dropping_prefix": "⚠️ Attention : Votre poids chute en dessous de la plage de santé ! ❗\nConsidérez d'augmenter votre apport alimentaire. 🍔🍚\n🍽️ Apport minimum pour aujourd'hui : ",
-    "warning_weight_dropping_general": "⚠️ Attention : Votre poids chute en dessous de la plage de santé ! ❗ Considérez d'augmenter votre apport alimentaire. 🍔🍚"
+    "warning_weight_dropping_general": "⚠️ Attention : Votre poids chute en dessous de la plage de santé ! ❗ Considérez d'augmenter votre apport alimentaire. 🍔🍚",
+    "limit_explanation_hint": "💡 Si votre poids augmente aujourd'hui, votre limite d'aujourd'hui est fixée à ce que vous avez mangé hier."
   },
   "dialog": {
     "reset_data_title": "Réinitialiser les données",
@@ -302,7 +312,12 @@
     "label_date_of_birth": "Date de naissance",
     "label_height": "Taille",
     "unit_cm": "cm",
-    "height_hint": "La taille affecte les calculs.\nUtilisez votre valeur mesurée la plus récente si possible."
+    "height_hint": "La taille affecte les calculs.\nUtilisez votre valeur mesurée la plus récente si possible.",
+    "height_record_recommendation": "Nous vous recommandons de télécharger une photo de votre dossier officiel indiquant la valeur mesurée.",
+    "button_select_photo": "Sélectionner une photo depuis la galerie",
+    "title_most_recent_record": "Votre enregistrement le plus récent",
+    "button_replace_photo": "Remplacer la photo",
+    "button_remove_photo": "Supprimer la photo"
   },
   "hint": {
     "enter_food_weight": "Entrer le poids des aliments"
@@ -1420,6 +1435,12 @@
     "disclaimer_full": "Le contenu est fourni à des fins éducatives uniquement et ne constitue pas un avis médical, un diagnostic ou un traitement. Consultez toujours un professionnel de santé qualifié avant de prendre des décisions médicales.",
     "what_is_portion_control_title": "Qu’est-ce que le contrôle des portions ?",
     "what_is_portion_control_content": "Le contrôle des portions est une approche de l’alimentation consciente basée sur la pesée des aliments en grammes. Dans cette application, le contrôle des portions est représenté par une référence numérique calculée à partir des journaux alimentaires passés et des entrées de poids corporel. L’application affiche ces informations uniquement pour l’auto-observation et ne fournit ni recommandations ni avis médical.",
+    "how_limits_calculated_title": "Comment votre limite quotidienne est-elle calculée ?",
+    "how_limits_calculated_content": "La règle de base est simple : si votre poids augmente, votre limite alimentaire pour aujourd'hui est fixée à ce que vous avez consommé hier (ou lors d'une précédente prise de poids). Cette boucle de rétroaction permet de stopper la prise de poids sans compter les calories. Si votre poids diminue ou reste stable, la limite s'assouplit.",
+    "first_launch_expectation_title": "Premier lancement et suivi initial",
+    "first_launch_expectation_content": "Les recommandations personnalisées de contrôle des portions nécessitent un suivi quotidien régulier de votre poids corporel et de vos repas. Lors du premier lancement de l'application ou si les données sont incomplètes, aucune limite de contrôle des portions n'est affichée sur votre écran d'accueil ou widget jusqu'à ce que suffisamment d'observations soient enregistrées.",
+    "how_limits_work_title": "Comment fonctionnent les limites de contrôle des portions",
+    "how_limits_work_content": "Si votre poids augmente aujourd'hui, votre limite d'aujourd'hui est fixée à ce que vous avez consommé hier (ou lors d'une précédente prise de poids) pour stopper la prise de poids.",
     "why_grams_title": "Pourquoi les grammes sont plus importants que les calories ?",
     "why_grams_content": "Les grammes décrivent la quantité réelle que vous mettez dans votre assiette. Les calories peuvent varier énormément d’un aliment à l’autre ; peser en grammes permet un suivi cohérent et des ajustements de portions pratiques.",
     "how_to_weigh_title": "Comment peser les aliments correctement ?",
@@ -1441,6 +1462,23 @@
     "safety_limits_tooltip": "Afficher les informations sur les limites de sécurité",
     "five_meals_title": "Manger 5 fois par jour",
     "five_meals_content": "De nombreux experts en nutrition recommandent de répartir l’alimentation tout au long de la journée plutôt que de consommer de gros repas peu fréquents. Un schéma courant comprend trois repas principaux et deux petites collations. Par exemple : petit-déjeuner vers 7–9 h, une petite collation vers 10–11 h, déjeuner vers 12–14 h, une autre collation vers 15–16 h, et dîner vers 18–20 h. Cette organisation aide à maintenir un niveau d’énergie plus stable, à éviter une faim excessive et facilite le contrôle des portions, car il est moins probable de trop manger lors d’un seul repas."
+  },
+  "demo_calculator": {
+    "title": "Calculateur Démo & Invité",
+    "description": "Calculez l'IMC, la plage de poids santé, le point moyen cible et l'écart de poids pour un ami sans modifier vos données.",
+    "inputs_title": "Paramètres physiques de l'invité",
+    "enter_inputs_instruction": "👉 Saisissez la taille et le poids de l'invité ci-dessus pour calculer l'analyse.",
+    "results_title": "Analyse du point moyen et de la santé",
+    "distance_above_midpoint": "{difference} kg au-dessus du point moyen cible",
+    "distance_below_midpoint": "{difference} kg en dessous du point moyen cible",
+    "at_midpoint": "Exactement au poids cible moyen",
+    "in_healthy_range": "Dans la plage de poids santé",
+    "above_healthy_range": "{difference} kg au-dessus de la plage santé",
+    "below_healthy_range": "{difference} kg en dessous de la plage santé",
+    "portion_strategy_decrease": "Stratégie : Réduction progressive des portions vers le point moyen",
+    "portion_strategy_increase": "Stratégie : Augmentation des portions vers le point moyen",
+    "portion_strategy_maintain": "Stratégie : Maintenir l'équilibre actuel des portions",
+    "disclaimer": "Mode démo en mémoire. Fonctionne de manière isolée sans altérer votre historique enregistré."
   },
   "streak": {
     "zero": "Commencez votre premier jour aujourd’hui",

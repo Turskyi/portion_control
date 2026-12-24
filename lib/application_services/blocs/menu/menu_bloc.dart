@@ -5,7 +5,6 @@ import 'package:bloc/bloc.dart';
 import 'package:feedback/feedback.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:flutter_translate/flutter_translate.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,7 +15,6 @@ import 'package:portion_control/domain/enums/feedback_submission_type.dart';
 import 'package:portion_control/domain/enums/feedback_type.dart';
 import 'package:portion_control/domain/enums/language.dart';
 import 'package:portion_control/domain/models/body_weight.dart';
-import 'package:portion_control/domain/models/exceptions/email_launch_exception.dart';
 import 'package:portion_control/domain/models/food_weight.dart';
 import 'package:portion_control/domain/models/portion_control_summary.dart';
 import 'package:portion_control/domain/models/user_details.dart';
@@ -136,15 +134,15 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
             };
 
       final Map<String, Object?>? extra = feedback.extra;
-      final Object? rating = extra?[constants.ratingProperty];
-      final Object? type = extra?[constants.feedbackTypeProperty];
-      final Object? screenSize = extra?[constants.screenSizeProperty];
+      final Object? rating = extra?[constants.kRatingProperty];
+      final Object? type = extra?[constants.kFeedbackTypeProperty];
+      final Object? screenSize = extra?[constants.kScreenSizeProperty];
       final String feedbackText = feedback.text;
 
       // `extra?[constants.feedbackTextProperty]` is usually same as
       // `feedback.text`.
       final Object feedbackExtraText =
-          extra?[constants.feedbackTextProperty] ?? feedbackText;
+          extra?[constants.kFeedbackTextProperty] ?? feedbackText;
 
       final bool isFeedbackType = type is FeedbackType;
       final bool isFeedbackRating = rating is FeedbackRating;
@@ -175,65 +173,16 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
       feedbackBody.writeln();
 
       try {
-        if (event.submissionType.isAutomatic) {
-          await _feedbackEmailService.sendFeedbackEmail(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            text: feedbackBody.toString(),
-          );
-        } else if (kIsWeb || Platform.isMacOS) {
-          // Handle email sending on the web and MacOS using a `mailto` link.
-          final Uri emailLaunchUri = Uri(
-            scheme: constants.kMailToScheme,
-            path: constants.supportEmail,
-            queryParameters: <String, String>{
-              constants.kSubjectParameter:
-                  '${translate('feedback.app_feedback')}: '
-                  '${packageInfo.appName}',
-              constants.kBodyParameter: feedbackBody.toString(),
-            },
-          );
+        final String screenshotFilePath = feedback.screenshot.isNotEmpty
+            ? await _writeImageToStorage(feedback.screenshot)
+            : '';
 
-          try {
-            if (await canLaunchUrl(emailLaunchUri)) {
-              await launchUrl(emailLaunchUri);
-              debugPrint(
-                'Menu Feedback email launched successfully via url_launcher.',
-              );
-            } else {
-              throw const EmailLaunchException('error.launch_email_failed');
-            }
-          } catch (urlLauncherError, urlLauncherStackTrace) {
-            final String urlLauncherErrorMessage =
-                'Error launching email via url_launcher: $urlLauncherError';
-            debugPrint(
-              '$urlLauncherErrorMessage\nStackTrace: $urlLauncherStackTrace',
-            );
-
-            final String errorMessage = translate('error.launch_email_failed');
-
-            add(MenuErrorEvent(errorMessage));
-          }
-        } else {
-          final String screenshotFilePath = await _writeImageToStorage(
-            feedback.screenshot,
-          );
-          final Email email = Email(
-            subject:
-                '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
-            body: feedbackBody.toString(),
-            recipients: <String>[constants.supportEmail],
-            attachmentPaths: <String>[screenshotFilePath],
-          );
-          try {
-            await FlutterEmailSender.send(email);
-          } catch (e, stackTrace) {
-            debugPrint(
-              'Warning: an error occurred in $this: $e;\n'
-              'StackTrace: $stackTrace',
-            );
-          }
-        }
+        await _feedbackEmailService.sendFeedbackEmail(
+          subject:
+              '${translate('feedback.app_feedback')}: ${packageInfo.appName}',
+          text: feedbackBody.toString(),
+          attachmentPath: screenshotFilePath,
+        );
         emit(
           MenuFeedbackSent(
             language: state.language,
@@ -396,11 +345,11 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
   }
 
   FutureOr<void> _openWebPage(OpenWebVersionEvent _, Emitter<MenuState> _) {
-    String url = constants.baseUrl;
+    String url = constants.kBaseUrl;
     if (state.isUkrainian) {
-      url = constants.ukrainianWebVersion;
+      url = constants.kUkrainianWebVersion;
     } else if (state.isFrench) {
-      url = constants.frenchWebVersion;
+      url = constants.kFrenchWebVersion;
     }
     if (url.isNotEmpty) launchUrl(Uri.parse(url));
   }
@@ -410,18 +359,15 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
     Emitter<MenuState> emit,
   ) async {
     await _homeWidgetService.requestPinWidget(
-      name: 'PortionControlWidget',
+      name: constants.kAndroidWidgetName,
       androidName: constants.kAndroidWidgetName,
-      qualifiedAndroidName:
-          'com.turskyi.portion_control.glance.HomeWidgetReceiver',
+      qualifiedAndroidName: constants.kQualifiedAndroidWidgetName,
     );
     _updateDeviceHomeWidget();
   }
 
   FutureOr<void> _updateDeviceHomeWidget() async {
-    // Check if the platform is web OR macOS. If so, return early.
-    // See issue: https://github.com/ABausG/home_widget/issues/137.
-    if (!kIsWeb && !Platform.isMacOS) {
+    if (!kIsWeb) {
       final BodyWeight todayBodyWeight = await _bodyWeightRepository
           .getTodayBodyWeight();
       final List<FoodWeight> todayFoodWeightEntries =
@@ -443,7 +389,11 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
       );
 
       try {
-        _homeWidgetService.setAppGroupId(constants.appleAppGroupId);
+        final String appGroupId = Platform.isMacOS
+            ? constants.kMacOsAppGroupId
+            : constants.kAppleAppGroupId;
+
+        _homeWidgetService.setAppGroupId(appGroupId);
 
         _homeWidgetService.saveWidgetData<String>(
           HomeWidgetKey.locale.stringValue,
@@ -478,36 +428,64 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
 
         final List<BodyWeight> bodyWeightEntries = await _bodyWeightRepository
             .getAllBodyWeightEntries();
-        if (bodyWeightEntries.length > 1) {
-          // Line Chart of Body Weight trends for the last two weeks.
-          _homeWidgetService.renderFlutterWidget(
-            MediaQuery(
-              data: const MediaQueryData(
-                // Logical pixels for the chart rendering.
-                size: Size(400, 200),
-              ),
-              child: BodyWeightLineChart(
-                bodyWeightEntries: bodyWeightEntries
-                    .takeLast(DateTime.daysPerWeek * 2)
-                    .toList(),
-              ),
-            ),
-            // This is the logical size for the home_widget plugin.
-            logicalSize: const Size(400, 200),
-            key: HomeWidgetKey.image.stringValue,
-          );
-        }
 
-        _homeWidgetService.updateWidget(
-          name: 'PortionControlWidget',
-          iOSName: constants.iOSWidgetName,
-          androidName: constants.kAndroidWidgetName,
-        );
-        if (Platform.isAndroid) {
+        if (Platform.isMacOS) {
+          if (bodyWeightEntries.length > 1) {
+            _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(400, 55),
+                ),
+                child: SizedBox(
+                  width: 400,
+                  height: 55,
+                  child: BodyWeightLineChart(
+                    bodyWeightEntries: bodyWeightEntries
+                        .takeLast(DateTime.daysPerWeek * 2)
+                        .toList(),
+                  ),
+                ),
+              ),
+              logicalSize: const Size(400, 55),
+              key: HomeWidgetKey.imageLineChart.stringValue,
+            );
+          }
+
           _homeWidgetService.updateWidget(
-            qualifiedAndroidName:
-                'com.turskyi.portion_control.glance.HomeWidgetReceiver',
+            name: constants.kMacOsWidgetName,
+            iOSName: constants.kMacOsWidgetName,
           );
+        } else {
+          if (bodyWeightEntries.length > 1) {
+            // Line Chart of Body Weight trends for the last two weeks.
+            _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  // Logical pixels for the chart rendering.
+                  size: Size(400, 200),
+                ),
+                child: BodyWeightLineChart(
+                  bodyWeightEntries: bodyWeightEntries
+                      .takeLast(DateTime.daysPerWeek * 2)
+                      .toList(),
+                ),
+              ),
+              // This is the logical size for the home_widget plugin.
+              logicalSize: const Size(400, 200),
+              key: HomeWidgetKey.image.stringValue,
+            );
+          }
+
+          _homeWidgetService.updateWidget(
+            name: constants.kAndroidWidgetName,
+            iOSName: constants.kIosWidgetName,
+            androidName: constants.kAndroidWidgetName,
+          );
+          if (Platform.isAndroid) {
+            _homeWidgetService.updateWidget(
+              qualifiedAndroidName: constants.kQualifiedAndroidWidgetName,
+            );
+          }
         }
       } catch (e) {
         debugPrint('Failed to update home screen widget: $e');
@@ -522,13 +500,13 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
 
   Future<String> _getBmiMessage() async {
     final double bmi = await _getBmi();
-    if (bmi < constants.bmiUnderweightThreshold) {
+    if (bmi < constants.kBmiUnderweightThreshold) {
       return translate('healthy_weight.underweight_message');
-    } else if (bmi >= constants.bmiUnderweightThreshold &&
-        bmi <= constants.bmiHealthyUpperThreshold) {
+    } else if (bmi >= constants.kBmiUnderweightThreshold &&
+        bmi <= constants.kBmiHealthyUpperThreshold) {
       return translate('healthy_weight.healthy_message');
-    } else if (bmi >= constants.bmiOverweightLowerThreshold &&
-        bmi <= constants.bmiOverweightUpperThreshold) {
+    } else if (bmi >= constants.kBmiOverweightLowerThreshold &&
+        bmi <= constants.kBmiOverweightUpperThreshold) {
       return translate('healthy_weight.overweight_message');
     } else {
       return translate('healthy_weight.obese_message');
@@ -580,7 +558,7 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
   Future<String> _writeImageToStorage(Uint8List feedbackScreenshot) async {
     final Directory output = await path.getTemporaryDirectory();
     final String screenshotFilePath =
-        '${output.path}/${constants.feedbackScreenshotFileName}';
+        '${output.path}/${constants.kFeedbackScreenshotFileName}';
     final File screenshotFile = File(screenshotFilePath);
     await screenshotFile.writeAsBytes(feedbackScreenshot);
     return screenshotFilePath;

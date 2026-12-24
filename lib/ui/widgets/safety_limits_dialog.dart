@@ -14,8 +14,13 @@ class SafetyLimitsDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(translate('educational_content.safety_limits_intro')),
+            SafetyLimitDetail(
+              title: translate('educational_content.how_limits_work_title'),
+              content: translate('educational_content.how_limits_work_content'),
+            ),
             const SizedBox(height: 16),
+            Text(translate('educational_content.safety_limits_intro')),
+            const SizedBox(height: 12),
             SafetyLimitDetail(
               title: translate('educational_content.max_limit_title'),
               content: translate('educational_content.max_limit_content'),
@@ -37,7 +42,9 @@ class SafetyLimitsDialog extends StatelessWidget {
       ),
       actions: <Widget>[
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
           child: Text(translate('button.close')),
         ),
       ],
