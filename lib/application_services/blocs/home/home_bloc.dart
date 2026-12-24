@@ -1432,9 +1432,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     UpdateDeviceHomeWidgetEvent event,
     Emitter<HomeState> emit,
   ) async {
-    // Check if the platform is web OR macOS. If so, return early.
-    // See issue: https://github.com/ABausG/home_widget/issues/137.
-    if (!kIsWeb && !Platform.isMacOS) {
+    if (!kIsWeb) {
       final BodyWeight todayBodyWeight = await _bodyWeightRepository
           .getTodayBodyWeight();
 
@@ -1447,7 +1445,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       );
 
       try {
-        _homeWidgetService.setAppGroupId(constants.kAppleAppGroupId);
+        final String appGroupId = Platform.isMacOS
+            ? constants.kMacOsAppGroupId
+            : constants.kAppleAppGroupId;
+
+        _homeWidgetService.setAppGroupId(appGroupId);
 
         _homeWidgetService.saveWidgetData<String>(
           HomeWidgetKey.locale.stringValue,
@@ -1485,67 +1487,121 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControlSummary.recommendation,
         );
 
-        if (state.hasValidHeightForMidpoint && todayBodyWeight.weight > 0) {
-          final (
-            double minHealthyWeight,
-            double maxHealthyWeight,
-          ) = BmiCategory.healthyWeightRange(
-            state.heightInCm,
-            ageInYears: state.age,
-            gender: state.gender,
-          );
+        if (Platform.isMacOS) {
+          if (state.hasValidHeightForMidpoint && todayBodyWeight.weight > 0) {
+            final (
+              double minHealthyWeight,
+              double maxHealthyWeight,
+            ) = BmiCategory.healthyWeightRange(
+              state.heightInCm,
+              ageInYears: state.age,
+              gender: state.gender,
+            );
 
-          await _homeWidgetService.renderFlutterWidget(
-            MediaQuery(
-              data: const MediaQueryData(
-                size: Size(400, 140),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: MidpointDiagram(
-                    currentWeight: todayBodyWeight.weight,
-                    midpointWeight: state.midpointWeight,
-                    minHealthyWeight: minHealthyWeight,
-                    maxHealthyWeight: maxHealthyWeight,
-                  ),
-                ),
-              ),
-            ),
-            logicalSize: const Size(400, 140),
-            key: HomeWidgetKey.image.stringValue,
-          );
-        } else {
-          if (state.bodyWeightEntries.length > 1) {
-            // Line Chart of Body Weight trends for the last two weeks.
             await _homeWidgetService.renderFlutterWidget(
               MediaQuery(
                 data: const MediaQueryData(
-                  // Logical pixels for the chart rendering.
+                  size: Size(400, 140),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: MidpointDiagram(
+                      currentWeight: todayBodyWeight.weight,
+                      midpointWeight: state.midpointWeight,
+                      minHealthyWeight: minHealthyWeight,
+                      maxHealthyWeight: maxHealthyWeight,
+                    ),
+                  ),
+                ),
+              ),
+              logicalSize: const Size(400, 140),
+              key: HomeWidgetKey.imageMidpoint.stringValue,
+            );
+          }
+
+          if (state.bodyWeightEntries.length > 1) {
+            await _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
                   size: Size(400, 200),
                 ),
                 child: BodyWeightLineChart(
                   bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
                 ),
               ),
-              // This is the logical size for the home_widget plugin.
               logicalSize: const Size(400, 200),
-              key: HomeWidgetKey.image.stringValue,
+              key: HomeWidgetKey.imageLineChart.stringValue,
             );
           }
-        }
 
-        _homeWidgetService.updateWidget(
-          name: 'PortionControlWidget',
-          iOSName: constants.kIosWidgetName,
-          androidName: constants.kAndroidWidgetName,
-        );
-        if (Platform.isAndroid) {
           _homeWidgetService.updateWidget(
-            qualifiedAndroidName:
-                'com.turskyi.portion_control.glance.HomeWidgetReceiver',
+            name: constants.kMacOsWidgetName,
+            iOSName: constants.kMacOsWidgetName,
           );
+        } else {
+          if (state.hasValidHeightForMidpoint && todayBodyWeight.weight > 0) {
+            final (
+              double minHealthyWeight,
+              double maxHealthyWeight,
+            ) = BmiCategory.healthyWeightRange(
+              state.heightInCm,
+              ageInYears: state.age,
+              gender: state.gender,
+            );
+
+            await _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(400, 140),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: MidpointDiagram(
+                      currentWeight: todayBodyWeight.weight,
+                      midpointWeight: state.midpointWeight,
+                      minHealthyWeight: minHealthyWeight,
+                      maxHealthyWeight: maxHealthyWeight,
+                    ),
+                  ),
+                ),
+              ),
+              logicalSize: const Size(400, 140),
+              key: HomeWidgetKey.image.stringValue,
+            );
+          } else {
+            if (state.bodyWeightEntries.length > 1) {
+              // Line Chart of Body Weight trends for the last two weeks.
+              await _homeWidgetService.renderFlutterWidget(
+                MediaQuery(
+                  data: const MediaQueryData(
+                    // Logical pixels for the chart rendering.
+                    size: Size(400, 200),
+                  ),
+                  child: BodyWeightLineChart(
+                    bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+                  ),
+                ),
+                // This is the logical size for the home_widget plugin.
+                logicalSize: const Size(400, 200),
+                key: HomeWidgetKey.image.stringValue,
+              );
+            }
+          }
+
+          _homeWidgetService.updateWidget(
+            name: constants.kAndroidWidgetName,
+            iOSName: constants.kIosWidgetName,
+            androidName: constants.kAndroidWidgetName,
+          );
+          if (Platform.isAndroid) {
+            _homeWidgetService.updateWidget(
+              qualifiedAndroidName: constants.kQualifiedAndroidWidgetName,
+            );
+          }
         }
       } catch (e) {
         debugPrint('Failed to update home screen widget: $e');
@@ -1592,10 +1648,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   Future<void> _triggerHomeWidgetUpdate() async {
-    // Only add the event if it's NOT web AND NOT macOS.
-    // For context, see issue:
-    // https://github.com/ABausG/home_widget/issues/137.
-    if (!kIsWeb && !Platform.isMacOS) {
+    if (!kIsWeb) {
       add(const UpdateDeviceHomeWidgetEvent());
     }
   }

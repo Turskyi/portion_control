@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
 abstract class HomeWidgetService {
@@ -34,6 +36,8 @@ abstract class HomeWidgetService {
 class HomeWidgetServiceImpl implements HomeWidgetService {
   const HomeWidgetServiceImpl();
 
+  static const MethodChannel _macChannel = MethodChannel('home_widget');
+
   @override
   Future<void> setAppGroupId(String appGroupId) {
     return HomeWidget.setAppGroupId(appGroupId);
@@ -65,13 +69,31 @@ class HomeWidgetServiceImpl implements HomeWidgetService {
     required String key,
     Size logicalSize = const Size(100, 400),
     double? pixelRatio,
-  }) {
-    return HomeWidget.renderFlutterWidget(
+  }) async {
+    final String imagePath = await HomeWidget.renderFlutterWidget(
       widget,
       key: key,
       logicalSize: logicalSize,
       pixelRatio: pixelRatio,
     );
+
+    if (Platform.isMacOS) {
+      try {
+        final String? savedPath = await _macChannel.invokeMethod<String>(
+          'saveWidgetImage',
+          <String, dynamic>{
+            'key': key,
+            'path': imagePath,
+          },
+        );
+        if (savedPath != null) {
+          return savedPath;
+        }
+      } catch (e) {
+        debugPrint('Failed to save widget image on macOS: $e');
+      }
+    }
+    return imagePath;
   }
 
   @override

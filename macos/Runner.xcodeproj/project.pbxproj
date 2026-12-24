@@ -30,6 +30,10 @@
 		45F702E540E9AECCFCA5069A /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 734B5E119897AFC4A88A9047 /* Pods_Runner.framework */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		8F856550DBC5789C950F0438 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6EBAAF0B6CA77F35A2CF7D51 /* Pods_RunnerTests.framework */; };
+		663190022E6600010041C629 /* HomeWidgetMacOsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 663190012E6600010041C629 /* HomeWidgetMacOsPlugin.swift */; };
+		663190042E6600010041C629 /* PortionControlWidgetsMacExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 663190032E6600010041C629 /* PortionControlWidgetsMacExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		663190062E6600010041C629 /* PortionControlWidgetsMac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 663190052E6600010041C629 /* PortionControlWidgetsMac.swift */; };
+		663190082E6600010041C629 /* PortionControlWidgetsMacBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 663190072E6600010041C629 /* PortionControlWidgetsMacBundle.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +51,13 @@
 			remoteGlobalIDString = 33CC111A2044C6BA0003C045;
 			remoteInfo = FLX;
 		};
+		663190102E6600010041C629 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 33CC10E52044A3C60003C045 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6631900B2E6600010041C629;
+			remoteInfo = PortionControlWidgetsMacExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -60,9 +71,26 @@
 			name = "Bundle Framework";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		663190162E6600010041C629 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				663190042E6600010041C629 /* PortionControlWidgetsMacExtension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		663190012E6600010041C629 /* HomeWidgetMacOsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWidgetMacOsPlugin.swift; sourceTree = "<group>"; };
+		663190032E6600010041C629 /* PortionControlWidgetsMacExtension.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = PortionControlWidgetsMacExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		663190052E6600010041C629 /* PortionControlWidgetsMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionControlWidgetsMac.swift; sourceTree = "<group>"; };
+		663190072E6600010041C629 /* PortionControlWidgetsMacBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionControlWidgetsMacBundle.swift; sourceTree = "<group>"; };
+		663190092E6600010041C629 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6631900A2E6600010041C629 /* PortionControlWidgetsMacExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PortionControlWidgetsMacExtension.entitlements; sourceTree = "<group>"; };
 		331C80D5294CF71000263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		331C80D7294CF71000263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		333000ED22D3DE5D00554162 /* Warnings.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Warnings.xcconfig; sourceTree = "<group>"; };
@@ -149,6 +177,7 @@
 			isa = PBXGroup;
 			children = (
 				33FAB671232836740065AC1E /* Runner */,
+				663190152E6600010041C629 /* PortionControlWidgetsMac */,
 				33CEB47122A05771004F2AC0 /* Flutter */,
 				331C80D6294CF71000263BE5 /* RunnerTests */,
 				33CC10EE2044A3C60003C045 /* Products */,
@@ -157,11 +186,23 @@
 			);
 			sourceTree = "<group>";
 		};
+		663190152E6600010041C629 /* PortionControlWidgetsMac */ = {
+			isa = PBXGroup;
+			children = (
+				663190052E6600010041C629 /* PortionControlWidgetsMac.swift */,
+				663190072E6600010041C629 /* PortionControlWidgetsMacBundle.swift */,
+				663190092E6600010041C629 /* Info.plist */,
+				6631900A2E6600010041C629 /* PortionControlWidgetsMacExtension.entitlements */,
+			);
+			path = PortionControlWidgetsMac;
+			sourceTree = "<group>";
+		};
 		33CC10EE2044A3C60003C045 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				33CC10ED2044A3C60003C045 /* PortionControl.app */,
 				331C80D5294CF71000263BE5 /* RunnerTests.xctest */,
+				663190032E6600010041C629 /* PortionControlWidgetsMacExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -194,6 +235,7 @@
 			children = (
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
+				663190012E6600010041C629 /* HomeWidgetMacOsPlugin.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
 				33CC11242044D66E0003C045 /* Resources */,
@@ -242,12 +284,14 @@
 				33CC10EA2044A3C60003C045 /* Frameworks */,
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
+				663190162E6600010041C629 /* Embed App Extensions */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				33CC11202044C79F0003C045 /* PBXTargetDependency */,
+				6631900F2E6600010041C629 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -256,6 +300,23 @@
 			productName = Runner;
 			productReference = 33CC10ED2044A3C60003C045 /* PortionControl.app */;
 			productType = "com.apple.product-type.application";
+		};
+		6631900B2E6600010041C629 /* PortionControlWidgetsMacExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 663190112E6600010041C629 /* Build configuration list for PBXNativeTarget "PortionControlWidgetsMacExtension" */;
+			buildPhases = (
+				6631900C2E6600010041C629 /* Sources */,
+				6631900D2E6600010041C629 /* Frameworks */,
+				6631900E2E6600010041C629 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PortionControlWidgetsMacExtension;
+			productName = PortionControlWidgetsMacExtension;
+			productReference = 663190032E6600010041C629 /* PortionControlWidgetsMacExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -286,6 +347,10 @@
 						CreatedOnToolsVersion = 9.2;
 						ProvisioningStyle = Manual;
 					};
+					6631900B2E6600010041C629 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 33CC10E82044A3C60003C045 /* Build configuration list for PBXProject "Runner" */;
@@ -307,6 +372,7 @@
 				33CC10EC2044A3C60003C045 /* Runner */,
 				331C80D4294CF70F00263BE5 /* RunnerTests */,
 				33CC111A2044C6BA0003C045 /* Flutter Assemble */,
+				6631900B2E6600010041C629 /* PortionControlWidgetsMacExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -431,6 +497,16 @@
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
+				663190022E6600010041C629 /* HomeWidgetMacOsPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6631900C2E6600010041C629 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				663190062E6600010041C629 /* PortionControlWidgetsMac.swift in Sources */,
+				663190082E6600010041C629 /* PortionControlWidgetsMacBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -446,6 +522,11 @@
 			isa = PBXTargetDependency;
 			target = 33CC111A2044C6BA0003C045 /* Flutter Assemble */;
 			targetProxy = 33CC111F2044C79F0003C045 /* PBXContainerItemProxy */;
+		};
+		6631900F2E6600010041C629 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6631900B2E6600010041C629 /* PortionControlWidgetsMacExtension */;
+			targetProxy = 663190102E6600010041C629 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -775,6 +856,88 @@
 			};
 			name = Release;
 		};
+		663190122E6600010041C629 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = PortionControlWidgetsMac/PortionControlWidgetsMacExtension.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = 26QZ8BPZFL;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PortionControlWidgetsMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PortionControlWidgetsMac;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.2.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turskyi.portionControl.PortionControlWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		663190132E6600010041C629 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = PortionControlWidgetsMac/PortionControlWidgetsMacExtension.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = 26QZ8BPZFL;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PortionControlWidgetsMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PortionControlWidgetsMac;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.2.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turskyi.portionControl.PortionControlWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		663190142E6600010041C629 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = PortionControlWidgetsMac/PortionControlWidgetsMacExtension.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = 26QZ8BPZFL;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PortionControlWidgetsMac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PortionControlWidgetsMac;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.2.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.turskyi.portionControl.PortionControlWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -814,6 +977,16 @@
 				33CC111C2044C6BA0003C045 /* Debug */,
 				33CC111D2044C6BA0003C045 /* Release */,
 				338D0CEB231458BD00FA5F75 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		663190112E6600010041C629 /* Build configuration list for PBXNativeTarget "PortionControlWidgetsMacExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				663190122E6600010041C629 /* Debug */,
+				663190132E6600010041C629 /* Release */,
+				663190142E6600010041C629 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -96,8 +96,12 @@ const String kSubjectParameter = 'subject';
 const String kBodyParameter = 'body';
 
 const String kAppleAppGroupId = 'group.dmytrowidget';
+const String kMacOsAppGroupId = 'group.portioncontrol.macos';
 const String kIosWidgetName = 'PortionControlWidgets';
+const String kMacOsWidgetName = 'PortionControlWidgetsMac';
 const String kAndroidWidgetName = 'PortionControlWidget';
+const String kQualifiedAndroidWidgetName =
+    'com.turskyi.portion_control.glance.HomeWidgetReceiver';
 
 /// The minimum BMI value considered valid for display and classification.
 ///

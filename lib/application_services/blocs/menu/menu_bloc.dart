@@ -359,18 +359,15 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
     Emitter<MenuState> emit,
   ) async {
     await _homeWidgetService.requestPinWidget(
-      name: 'PortionControlWidget',
+      name: constants.kAndroidWidgetName,
       androidName: constants.kAndroidWidgetName,
-      qualifiedAndroidName:
-          'com.turskyi.portion_control.glance.HomeWidgetReceiver',
+      qualifiedAndroidName: constants.kQualifiedAndroidWidgetName,
     );
     _updateDeviceHomeWidget();
   }
 
   FutureOr<void> _updateDeviceHomeWidget() async {
-    // Check if the platform is web OR macOS. If so, return early.
-    // See issue: https://github.com/ABausG/home_widget/issues/137.
-    if (!kIsWeb && !Platform.isMacOS) {
+    if (!kIsWeb) {
       final BodyWeight todayBodyWeight = await _bodyWeightRepository
           .getTodayBodyWeight();
       final List<FoodWeight> todayFoodWeightEntries =
@@ -392,7 +389,11 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
       );
 
       try {
-        _homeWidgetService.setAppGroupId(constants.kAppleAppGroupId);
+        final String appGroupId = Platform.isMacOS
+            ? constants.kMacOsAppGroupId
+            : constants.kAppleAppGroupId;
+
+        _homeWidgetService.setAppGroupId(appGroupId);
 
         _homeWidgetService.saveWidgetData<String>(
           HomeWidgetKey.locale.stringValue,
@@ -427,36 +428,60 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
 
         final List<BodyWeight> bodyWeightEntries = await _bodyWeightRepository
             .getAllBodyWeightEntries();
-        if (bodyWeightEntries.length > 1) {
-          // Line Chart of Body Weight trends for the last two weeks.
-          _homeWidgetService.renderFlutterWidget(
-            MediaQuery(
-              data: const MediaQueryData(
-                // Logical pixels for the chart rendering.
-                size: Size(400, 200),
-              ),
-              child: BodyWeightLineChart(
-                bodyWeightEntries: bodyWeightEntries
-                    .takeLast(DateTime.daysPerWeek * 2)
-                    .toList(),
-              ),
-            ),
-            // This is the logical size for the home_widget plugin.
-            logicalSize: const Size(400, 200),
-            key: HomeWidgetKey.image.stringValue,
-          );
-        }
 
-        _homeWidgetService.updateWidget(
-          name: 'PortionControlWidget',
-          iOSName: constants.kIosWidgetName,
-          androidName: constants.kAndroidWidgetName,
-        );
-        if (Platform.isAndroid) {
+        if (Platform.isMacOS) {
+          if (bodyWeightEntries.length > 1) {
+            _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(400, 200),
+                ),
+                child: BodyWeightLineChart(
+                  bodyWeightEntries: bodyWeightEntries
+                      .takeLast(DateTime.daysPerWeek * 2)
+                      .toList(),
+                ),
+              ),
+              logicalSize: const Size(400, 200),
+              key: HomeWidgetKey.imageLineChart.stringValue,
+            );
+          }
+
           _homeWidgetService.updateWidget(
-            qualifiedAndroidName:
-                'com.turskyi.portion_control.glance.HomeWidgetReceiver',
+            name: constants.kMacOsWidgetName,
+            iOSName: constants.kMacOsWidgetName,
           );
+        } else {
+          if (bodyWeightEntries.length > 1) {
+            // Line Chart of Body Weight trends for the last two weeks.
+            _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  // Logical pixels for the chart rendering.
+                  size: Size(400, 200),
+                ),
+                child: BodyWeightLineChart(
+                  bodyWeightEntries: bodyWeightEntries
+                      .takeLast(DateTime.daysPerWeek * 2)
+                      .toList(),
+                ),
+              ),
+              // This is the logical size for the home_widget plugin.
+              logicalSize: const Size(400, 200),
+              key: HomeWidgetKey.image.stringValue,
+            );
+          }
+
+          _homeWidgetService.updateWidget(
+            name: constants.kAndroidWidgetName,
+            iOSName: constants.kIosWidgetName,
+            androidName: constants.kAndroidWidgetName,
+          );
+          if (Platform.isAndroid) {
+            _homeWidgetService.updateWidget(
+              qualifiedAndroidName: constants.kQualifiedAndroidWidgetName,
+            );
+          }
         }
       } catch (e) {
         debugPrint('Failed to update home screen widget: $e');

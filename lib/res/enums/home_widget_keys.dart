@@ -5,7 +5,9 @@ enum HomeWidgetKey {
   textLastUpdated,
   textRecommendation,
   locale,
-  image;
+  image,
+  imageMidpoint,
+  imageLineChart;
 
   String get stringValue {
     switch (this) {
@@ -23,6 +25,10 @@ enum HomeWidgetKey {
         return 'pc_text_locale';
       case HomeWidgetKey.image:
         return 'pc_image';
+      case HomeWidgetKey.imageMidpoint:
+        return 'pc_midpoint_image';
+      case HomeWidgetKey.imageLineChart:
+        return 'pc_line_chart_image';
     }
   }
 }

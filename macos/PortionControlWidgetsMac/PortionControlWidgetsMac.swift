@@ -1,0 +1,303 @@
+import SwiftUI
+import WidgetKit
+import AppKit
+
+// MARK: - Data Keys
+struct WidgetDataKeys {
+    static let portionControl = "text_portion_control"
+    static let weight = "text_weight"
+    static let consumed = "text_consumed"
+    static let recommendation = "pc_text_recommendation"
+    static let lastUpdated = "pc_text_last_updated"
+    static let locale = "pc_text_locale"
+    static let midpointImagePath = "pc_midpoint_image"
+    static let lineChartImagePath = "pc_line_chart_image"
+    static let legacyImagePath = "pc_image"
+}
+
+// MARK: - Localization
+private struct LocalizedStrings {
+    let weightLabel: String
+    let consumedLabel: String
+    let limitLabel: String
+    let enterWeightHint: String
+    let enterFoodWeightHint: String
+    let defaultMessages: [String]
+
+    init(locale: String?) {
+        switch locale {
+        case "uk":
+            weightLabel = "Вага:"
+            consumedLabel = "Спожито:"
+            limitLabel = "Ліміт:"
+            enterWeightHint = "👉 Введіть вагу перед першим прийомом їжі."
+            enterFoodWeightHint = "👉 Введіть вагу їжі."
+            defaultMessages = [
+                "🍽️ Ой! Немає даних про прийом їжі.",
+                "🤷 Схоже, цього разу нам не вдалося зареєструвати вашу порцію.",
+                "🥗 Немає рекомендацій? Довіряйте своїй інтуїції сьогодні!",
+                "📊 Дані взяли перерву - спробуйте ще раз незабаром!",
+            ]
+        case "fr":
+            weightLabel = "Poids:"
+            consumedLabel = "Consommé:"
+            limitLabel = "Limite:"
+            enterWeightHint = "👉 Entrez votre poids avant votre premier repas."
+            enterFoodWeightHint = "👉 Entrez le poids du repas."
+            defaultMessages = [
+                "🍽️ Oups! Aucune donnée de repas disponible.",
+                "🤷 Il semble que nous n'ayons pas pu enregistrer votre portion cette fois.",
+                "🥗 Pas de recommandation? Faites confiance à votre intuition aujourd'hui!",
+                "📊 Les données prennent une pause - réessayer bientôt!",
+            ]
+        default:  // "en" and fallback
+            weightLabel = "Weight:"
+            consumedLabel = "Consumed:"
+            limitLabel = "Limit:"
+            enterWeightHint = "👉 Enter weight before your first meal."
+            enterFoodWeightHint = "👉 Enter food weight."
+            defaultMessages = [
+                "🍽️ Oops! No meal data available.",
+                "🤷 Looks like we couldn’t log your portion this time.",
+                "🥗 No recommendation? Trust your instincts today!",
+                "📊 Data’s taking a break - try again soon!",
+            ]
+        }
+    }
+}
+
+// MARK: - Timeline Provider
+struct Provider: TimelineProvider {
+    private func userDefaults() -> UserDefaults? {
+        if let defaults = UserDefaults(suiteName: "group.portioncontrol.macos") {
+            return defaults
+        }
+        return UserDefaults(suiteName: "26QZ8BPZFL.group.portioncontrol.macos")
+    }
+
+    func placeholder(in context: Context) -> PortionControlMacEntry {
+        PortionControlMacEntry(
+            date: Date(),
+            weight: "70.5",
+            consumed: "350",
+            portionControl: "500",
+            recommendation: "Looking good!",
+            lastUpdated: "Just now",
+            midpointChartImage: nil,
+            lineChartImage: nil,
+            locale: "en"
+        )
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (PortionControlMacEntry) -> Void) {
+        let entry = readData()
+        completion(entry)
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        let entry = readData()
+        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 15, to: Date())!
+        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
+        completion(timeline)
+    }
+
+    private func readData() -> PortionControlMacEntry {
+        let defaults = userDefaults()
+        let weight = defaults?.string(forKey: WidgetDataKeys.weight)
+        let consumed = defaults?.string(forKey: WidgetDataKeys.consumed)
+        let portionControl = defaults?.string(forKey: WidgetDataKeys.portionControl)
+        let recommendation = defaults?.string(forKey: WidgetDataKeys.recommendation)
+        let lastUpdated = defaults?.string(forKey: WidgetDataKeys.lastUpdated)
+        let locale = defaults?.string(forKey: WidgetDataKeys.locale)
+
+        var midpointChartImage: NSImage?
+        var lineChartImage: NSImage?
+
+        if let path = defaults?.string(forKey: WidgetDataKeys.midpointImagePath),
+           let image = NSImage(contentsOfFile: path) {
+            midpointChartImage = image
+        }
+
+        if let path = defaults?.string(forKey: WidgetDataKeys.lineChartImagePath),
+           let image = NSImage(contentsOfFile: path) {
+            lineChartImage = image
+        }
+
+        if midpointChartImage == nil && lineChartImage == nil,
+           let legacyPath = defaults?.string(forKey: WidgetDataKeys.legacyImagePath),
+           let legacyImage = NSImage(contentsOfFile: legacyPath) {
+            midpointChartImage = legacyImage
+        }
+
+        return PortionControlMacEntry(
+            date: Date(),
+            weight: weight,
+            consumed: consumed,
+            portionControl: portionControl,
+            recommendation: recommendation,
+            lastUpdated: lastUpdated,
+            midpointChartImage: midpointChartImage,
+            lineChartImage: lineChartImage,
+            locale: locale
+        )
+    }
+}
+
+// MARK: - Timeline Entry
+struct PortionControlMacEntry: TimelineEntry {
+    let date: Date
+    let weight: String?
+    let consumed: String?
+    let portionControl: String?
+    let recommendation: String?
+    let lastUpdated: String?
+    let midpointChartImage: NSImage?
+    let lineChartImage: NSImage?
+    let locale: String?
+}
+
+// MARK: - Widget View
+struct PortionControlWidgetsMacEntryView: View {
+    var entry: Provider.Entry
+
+    var body: some View {
+        let strings = LocalizedStrings(locale: entry.locale)
+        let weightValue = Double(entry.weight ?? "0.0") ?? 0.0
+        let consumedValue = Double(entry.consumed ?? "0.0") ?? 0.0
+
+        var hintMessage: String? {
+            if weightValue == 0.0 {
+                return strings.enterWeightHint
+            }
+            if weightValue != 0.0 && consumedValue == 0.0 {
+                return strings.enterFoodWeightHint
+            }
+            return nil
+        }
+
+        let recommendationText: String = {
+            if let hint = hintMessage {
+                return hint
+            } else if let rec = entry.recommendation, !rec.isEmpty {
+                return rec
+            } else {
+                return strings.defaultMessages.randomElement() ?? ""
+            }
+        }()
+
+        ZStack {
+            // Background dual chart diagrams
+            VStack(spacing: 8) {
+                if let midpointImg = entry.midpointChartImage {
+                    Image(nsImage: midpointImg)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                }
+
+                if let lineChartImg = entry.lineChartImage {
+                    Image(nsImage: lineChartImg)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                }
+            }
+            .padding(.horizontal, 8)
+
+            // Overlay text details
+            VStack {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if weightValue != 0.0, let weight = entry.weight {
+                            Text("\(strings.weightLabel) \(weight) kg")
+                                .font(.system(size: 16, weight: .bold))
+                        } else {
+                            Text("PortionControl")
+                                .font(.system(size: 16, weight: .bold))
+                        }
+
+                        if consumedValue != 0.0, let consumed = entry.consumed {
+                            Text("\(strings.consumedLabel) \(consumed) g")
+                                .font(.system(size: 14))
+                        }
+
+                        if weightValue != 0.0, let portionControl = entry.portionControl,
+                           !portionControl.isEmpty {
+                            Text("\(strings.limitLabel) \(portionControl) g")
+                                .font(.system(size: 14))
+                        }
+                    }
+                    .padding(8)
+                    .background(.thinMaterial.opacity(0.75))
+                    .cornerRadius(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding([.top, .leading], 8)
+                }
+
+                Spacer()
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(recommendationText)
+                            .font(.system(size: 13, weight: .bold))
+                            .multilineTextAlignment(.leading)
+
+                        if let lastUpdated = entry.lastUpdated, !lastUpdated.isEmpty {
+                            Text(lastUpdated)
+                                .font(.system(size: 11))
+                        }
+                    }
+                    .padding(8)
+                    .background(.thinMaterial.opacity(0.75))
+                    .cornerRadius(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding([.bottom, .leading], 8)
+                }
+            }
+        }
+        .containerBackground(for: .widget) {
+            RadialGradient(
+                gradient: Gradient(colors: [
+                    Color(red: 1.0, green: 0.94, blue: 0.96),  // #FFF0F5
+                    Color(red: 0.83, green: 0.48, blue: 0.61),  // #D47A9B
+                ]),
+                center: .center,
+                startRadius: 5,
+                endRadius: 500
+            )
+        }
+    }
+}
+
+// MARK: - Widget Configuration
+struct PortionControlWidgetsMac: Widget {
+    let kind: String = "PortionControlWidgetsMac"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+            PortionControlWidgetsMacEntryView(entry: entry)
+        }
+        .configurationDisplayName("PortionControl")
+        .description("Keep track of your portions from your macOS desktop.")
+        .contentMarginsDisabled()
+    }
+}
+
+// MARK: - Preview
+#Preview(as: .systemMedium) {
+    PortionControlWidgetsMac()
+} timeline: {
+    PortionControlMacEntry(
+        date: .now,
+        weight: "70.5",
+        consumed: "350",
+        portionControl: "500",
+        recommendation: "Looking good!",
+        lastUpdated: "Just now",
+        midpointChartImage: nil,
+        lineChartImage: nil,
+        locale: "en"
+    )
+}
