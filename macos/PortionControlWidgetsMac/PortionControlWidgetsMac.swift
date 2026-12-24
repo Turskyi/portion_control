@@ -176,8 +176,38 @@ struct PortionControlMacEntry: TimelineEntry {
     let locale: String?
 }
 
-// MARK: - Widget View
+// MARK: - Main Widget View Switcher
 struct PortionControlWidgetsMacEntryView: View {
+    @Environment(\.widgetFamily) var family
+    var entry: Provider.Entry
+
+    var body: some View {
+        Group {
+            switch family {
+            case .systemMedium:
+                MediumWidgetView(entry: entry)
+            case .systemLarge, .systemExtraLarge:
+                LargeWidgetView(entry: entry)
+            default:
+                SquareWidgetView(entry: entry)
+            }
+        }
+        .containerBackground(for: .widget) {
+            RadialGradient(
+                gradient: Gradient(colors: [
+                    Color(red: 1.0, green: 0.94, blue: 0.96),  // #FFF0F5
+                    Color(red: 0.83, green: 0.48, blue: 0.61),  // #D47A9B
+                ]),
+                center: .center,
+                startRadius: 5,
+                endRadius: 500
+            )
+        }
+    }
+}
+
+// MARK: - Tall Widget View (systemLarge) - UNCHANGED
+struct LargeWidgetView: View {
     var entry: Provider.Entry
 
     var body: some View {
@@ -248,7 +278,7 @@ struct PortionControlWidgetsMacEntryView: View {
 
             Spacer(minLength: 4)
 
-            // Line Chart Diagram (Aspect ratio 7.27:1 fills 100% full width with zero cut-off!)
+            // Line Chart Diagram
             if let lineChartImg = entry.lineChartImage {
                 Image(nsImage: lineChartImg)
                     .resizable()
@@ -279,17 +309,198 @@ struct PortionControlWidgetsMacEntryView: View {
             }
         }
         .padding(10)
-        .containerBackground(for: .widget) {
-            RadialGradient(
-                gradient: Gradient(colors: [
-                    Color(red: 1.0, green: 0.94, blue: 0.96),  // #FFF0F5
-                    Color(red: 0.83, green: 0.48, blue: 0.61),  // #D47A9B
-                ]),
-                center: .center,
-                startRadius: 5,
-                endRadius: 500
-            )
+    }
+}
+
+// MARK: - Wide Widget View (systemMedium)
+struct MediumWidgetView: View {
+    var entry: Provider.Entry
+
+    var body: some View {
+        let strings = LocalizedStrings(locale: entry.locale)
+        let weightValue = Double(entry.weight ?? "0.0") ?? 0.0
+        let consumedValue = Double(entry.consumed ?? "0.0") ?? 0.0
+
+        var hintMessage: String? {
+            if weightValue == 0.0 {
+                return strings.enterWeightHint
+            }
+            if weightValue != 0.0 && consumedValue == 0.0 {
+                return strings.enterFoodWeightHint
+            }
+            return nil
         }
+
+        let recommendationText: String = {
+            if let hint = hintMessage {
+                return hint
+            } else if let rec = entry.recommendation, !rec.isEmpty {
+                return rec
+            } else {
+                return strings.defaultMessages.randomElement() ?? ""
+            }
+        }()
+
+        HStack(spacing: 10) {
+            // Left Column: Text Cards
+            VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if weightValue != 0.0, let weight = entry.weight {
+                        Text("\(strings.weightLabel) \(weight) kg")
+                            .font(.system(size: 14, weight: .bold))
+                    } else {
+                        Text("PortionControl")
+                            .font(.system(size: 14, weight: .bold))
+                    }
+
+                    if consumedValue != 0.0, let consumed = entry.consumed {
+                        Text("\(strings.consumedLabel) \(consumed) g")
+                            .font(.system(size: 12))
+                    }
+
+                    if weightValue != 0.0, let portionControl = entry.portionControl,
+                       !portionControl.isEmpty {
+                        Text("\(strings.limitLabel) \(portionControl) g")
+                            .font(.system(size: 12))
+                    }
+                }
+                .padding(6)
+                .background(.thinMaterial.opacity(0.85))
+                .cornerRadius(8)
+
+                Spacer(minLength: 2)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(recommendationText)
+                        .font(.system(size: 11, weight: .bold))
+                        .multilineTextAlignment(.leading)
+
+                    if let lastUpdated = entry.lastUpdated, !lastUpdated.isEmpty {
+                        Text(lastUpdated)
+                            .font(.system(size: 9))
+                    }
+                }
+                .padding(6)
+                .background(.thinMaterial.opacity(0.85))
+                .cornerRadius(8)
+            }
+            .frame(width: 145)
+
+            // Right Column: Dual Diagrams filling full width and height
+            VStack(spacing: 4) {
+                if let midpointImg = entry.midpointChartImage {
+                    Image(nsImage: midpointImg)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                }
+
+                if let lineChartImg = entry.lineChartImage {
+                    Image(nsImage: lineChartImg)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(8)
+    }
+}
+
+// MARK: - Square Widget View (systemSmall / default)
+struct SquareWidgetView: View {
+    var entry: Provider.Entry
+
+    var body: some View {
+        let strings = LocalizedStrings(locale: entry.locale)
+        let weightValue = Double(entry.weight ?? "0.0") ?? 0.0
+        let consumedValue = Double(entry.consumed ?? "0.0") ?? 0.0
+
+        var hintMessage: String? {
+            if weightValue == 0.0 {
+                return strings.enterWeightHint
+            }
+            if weightValue != 0.0 && consumedValue == 0.0 {
+                return strings.enterFoodWeightHint
+            }
+            return nil
+        }
+
+        let recommendationText: String = {
+            if let hint = hintMessage {
+                return hint
+            } else if let rec = entry.recommendation, !rec.isEmpty {
+                return rec
+            } else {
+                return strings.defaultMessages.randomElement() ?? ""
+            }
+        }()
+
+        VStack(alignment: .leading, spacing: 4) {
+            // Top Card
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if weightValue != 0.0, let weight = entry.weight {
+                        Text("\(strings.weightLabel) \(weight) kg")
+                            .font(.system(size: 14, weight: .bold))
+                    } else {
+                        Text("PortionControl")
+                            .font(.system(size: 14, weight: .bold))
+                    }
+
+                    if consumedValue != 0.0, let consumed = entry.consumed {
+                        Text("\(strings.consumedLabel) \(consumed) g")
+                            .font(.system(size: 12))
+                    }
+                }
+                .padding(5)
+                .background(.thinMaterial.opacity(0.85))
+                .cornerRadius(8)
+
+                Spacer()
+            }
+
+            Spacer(minLength: 2)
+
+            // Midpoint Diagram
+            if let midpointImg = entry.midpointChartImage {
+                Image(nsImage: midpointImg)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+            }
+
+            // Line Chart Diagram
+            if let lineChartImg = entry.lineChartImage {
+                Image(nsImage: lineChartImg)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+            }
+
+            Spacer(minLength: 2)
+
+            // Bottom Card
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(recommendationText)
+                        .font(.system(size: 11, weight: .bold))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                .padding(5)
+                .background(.thinMaterial.opacity(0.85))
+                .cornerRadius(8)
+
+                Spacer()
+            }
+        }
+        .padding(6)
     }
 }
 
