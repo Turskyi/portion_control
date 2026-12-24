@@ -99,13 +99,15 @@ class HealthyWeightRecommendations extends StatelessWidget {
                     '${maxHealthyWeight.toStringAsFixed(1)}$kgSuffix',
                     style: textTheme.titleMedium,
                   ),
-
-                  MidpointShimmerText(
-                    text: midpointText,
-                    style: textTheme.titleMedium,
-                    cycleDuration: const Duration(seconds: 10),
-                    shimmerDuration: const Duration(milliseconds: 4400),
-                  ),
+                  if (!(weight > 0 &&
+                      midpointWeight > 0 &&
+                      minHealthyWeight < maxHealthyWeight))
+                    MidpointShimmerText(
+                      text: midpointText,
+                      style: textTheme.titleMedium,
+                      cycleDuration: const Duration(seconds: 10),
+                      shimmerDuration: const Duration(milliseconds: 4400),
+                    ),
                   Text(
                     category.message,
                     style: textTheme.titleLarge?.copyWith(

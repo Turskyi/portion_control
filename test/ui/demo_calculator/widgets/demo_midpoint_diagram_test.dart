@@ -46,7 +46,8 @@ void main() {
             maxHealthyWeight: 72.2,
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.byType(DemoMidpointDiagram), findsOneWidget);
         expect(
@@ -71,7 +72,7 @@ void main() {
             maxHealthyWeight: 72.2,
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         await tester.pumpWidget(
           buildTestableWidget(
@@ -83,7 +84,6 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 150));
         await tester.pump(const Duration(milliseconds: 150));
-        await tester.pumpAndSettle();
 
         expect(find.byType(DemoMidpointDiagram), findsOneWidget);
       },
@@ -100,7 +100,7 @@ void main() {
             maxHealthyWeight: 72.2,
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         final Finder diagramFinder = find.byType(DemoMidpointDiagram);
         expect(diagramFinder, findsOneWidget);
@@ -119,7 +119,7 @@ void main() {
             maxHealthyWeight: 72.2,
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         expect(find.byType(DemoMidpointDiagram), findsOneWidget);
 
@@ -131,7 +131,7 @@ void main() {
             maxHealthyWeight: 72.2,
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         expect(find.byType(DemoMidpointDiagram), findsOneWidget);
       },

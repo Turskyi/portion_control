@@ -49,40 +49,10 @@ class MidpointDiagramPainter extends CustomPainter {
         final double tickCenterX = size.width / 2;
         final double heartCenterX = clampedFraction * availableStripeWidth;
 
-        final double topLabelY = 4.0;
         final double stripeCenterY = 60.0;
         final double bracketTopY = 100.0;
-        final double bottomLabelY = 110.0;
 
-        // 1. Current weight label above heart
-        final String currentWeightText =
-            '${currentWeight.toStringAsFixed(1)}$kgSuffix';
-        final TextPainter currentWeightPainter = TextPainter(
-          text: TextSpan(
-            text: currentWeightText,
-            style: TextStyle(
-              color: onSurfaceColor,
-              fontSize: 16.0,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-
-        final double maxCurrentWeightLabelX =
-            size.width - currentWeightPainter.width;
-        final double currentWeightLabelX = maxCurrentWeightLabelX > 0
-            ? (heartCenterX - (currentWeightPainter.width / 2)).clamp(
-                0.0,
-                maxCurrentWeightLabelX,
-              )
-            : 0.0;
-        currentWeightPainter.paint(
-          canvas,
-          Offset(currentWeightLabelX, topLabelY),
-        );
-
-        // 2. Horizontal gradient stripe
+        // 1. Horizontal gradient stripe
         final Rect stripeRect = Rect.fromLTRB(
           stripeLeft,
           stripeCenterY - (_stripeHeight / 2),
@@ -109,7 +79,7 @@ class MidpointDiagramPainter extends CustomPainter {
 
         canvas.drawRRect(stripeRRect, stripePaint);
 
-        // 3. Midpoint tick shadow & tick fill
+        // 2. Midpoint tick shadow & tick fill
         final Rect tickRect = Rect.fromLTRB(
           tickCenterX - (_tickWidth / 2),
           stripeCenterY - (_tickHeight / 2),
@@ -132,7 +102,7 @@ class MidpointDiagramPainter extends CustomPainter {
         final Paint tickPaint = Paint()..color = const Color(0xFFFFFFFF);
         canvas.drawRRect(tickRRect, tickPaint);
 
-        // 4. Bracket below stripe (if diff >= 1.0 kg)
+        // 3. Bracket below stripe (if diff >= 1.0 kg)
         final double weightDiff = (currentWeight - midpointWeight).abs();
         if (weightDiff >= 1.0) {
           final double bracketLeft = math.min(tickCenterX, heartCenterX);
@@ -154,7 +124,7 @@ class MidpointDiagramPainter extends CustomPainter {
           }
         }
 
-        // 5. Heart shadow & heart vector fill
+        // 4. Heart shadow & heart vector fill
         final Path heartPath = _createHeartPath(
           center: Offset(heartCenterX, stripeCenterY),
           size: _heartSize,
@@ -172,33 +142,6 @@ class MidpointDiagramPainter extends CustomPainter {
           ..color = const Color(0xFFE53935)
           ..style = PaintingStyle.fill;
         canvas.drawPath(heartPath, heartPaint);
-
-        // 6. Midpoint label centered on tick
-        final String midpointLabelText =
-            '$midpointPrefix ${midpointWeight.toStringAsFixed(1)}$kgSuffix';
-        final TextPainter midpointPainter = TextPainter(
-          text: TextSpan(
-            text: midpointLabelText,
-            style: TextStyle(
-              color: onSurfaceVariantColor,
-              fontSize: 14.0,
-              fontWeight: FontWeight.normal,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-
-        final double maxMidpointLabelX = size.width - midpointPainter.width;
-        final double midpointLabelX = maxMidpointLabelX > 0
-            ? (tickCenterX - (midpointPainter.width / 2)).clamp(
-                0.0,
-                maxMidpointLabelX,
-              )
-            : 0.0;
-        midpointPainter.paint(
-          canvas,
-          Offset(midpointLabelX, bottomLabelY),
-        );
       }
     }
   }

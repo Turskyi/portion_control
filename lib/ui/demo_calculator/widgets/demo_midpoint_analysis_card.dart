@@ -98,12 +98,15 @@ class DemoMidpointAnalysisCard extends StatelessWidget {
                   ),
 
                   const Divider(),
-                  MidpointShimmerText(
-                    text: midpointText,
-                    style: textTheme.titleMedium,
-                    cycleDuration: const Duration(seconds: 10),
-                    shimmerDuration: const Duration(milliseconds: 4400),
-                  ),
+                  if (!(state.bodyWeight > 0 &&
+                      midpoint > 0 &&
+                      minHealthy < maxHealthy))
+                    MidpointShimmerText(
+                      text: midpointText,
+                      style: textTheme.titleMedium,
+                      cycleDuration: const Duration(seconds: 10),
+                      shimmerDuration: const Duration(milliseconds: 4400),
+                    ),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
