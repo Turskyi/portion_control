@@ -3,7 +3,7 @@ import FlutterMacOS
 import WidgetKit
 
 public class HomeWidgetMacOsPlugin: NSObject {
-    private var appGroupId: String?
+    private var appGroupId: String? = "group.portioncontrol.macos"
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(name: "home_widget", binaryMessenger: registrar.messenger)
@@ -11,29 +11,46 @@ public class HomeWidgetMacOsPlugin: NSObject {
         registrar.addMethodCallDelegate(instance, channel: channel)
     }
 
-    private func userDefaults() -> UserDefaults {
-        let groupId = appGroupId ?? "group.portioncontrol.macos"
-        if let defaults = UserDefaults(suiteName: groupId) {
-            return defaults
+    private func saveToAllDefaults(key: String, value: Any?) {
+        let suites = [
+            appGroupId ?? "group.portioncontrol.macos",
+            "group.portioncontrol.macos",
+            "group.dmytrowidget",
+            "26QZ8BPZFL.group.portioncontrol.macos"
+        ]
+        for suite in suites {
+            if let defaults = UserDefaults(suiteName: suite) {
+                if let val = value {
+                    defaults.set(val, forKey: key)
+                } else {
+                    defaults.removeObject(forKey: key)
+                }
+                defaults.synchronize()
+            }
         }
-        if let defaults = UserDefaults(suiteName: "26QZ8BPZFL.\(groupId)") {
-            return defaults
+        if let val = value {
+            UserDefaults.standard.set(val, forKey: key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
         }
-        return UserDefaults.standard
+        UserDefaults.standard.synchronize()
     }
 }
 
 extension HomeWidgetMacOsPlugin: FlutterPlugin {
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        print("[HomeWidgetMacOsPlugin] handle method call: \(call.method)")
         switch call.method {
         case "setAppGroupId":
             if let args = call.arguments as? [String: Any],
                let groupId = args["groupId"] as? String {
                 self.appGroupId = groupId
+                print("[HomeWidgetMacOsPlugin] setAppGroupId set to \(groupId)")
                 result(nil)
             } else if let args = call.arguments as? [Any],
                       let groupId = args.first as? String {
                 self.appGroupId = groupId
+                print("[HomeWidgetMacOsPlugin] setAppGroupId set to \(groupId)")
                 result(nil)
             } else {
                 result(FlutterError(code: "INVALID_ARGUMENTS", message: "groupId is required", details: nil))
@@ -45,13 +62,8 @@ extension HomeWidgetMacOsPlugin: FlutterPlugin {
                 return
             }
             let data = args["data"]
-            let defaults = userDefaults()
-            if let data = data {
-                defaults.set(data, forKey: id)
-            } else {
-                defaults.removeObject(forKey: id)
-            }
-            defaults.synchronize()
+            saveToAllDefaults(key: id, value: data)
+            print("[HomeWidgetMacOsPlugin] saveWidgetData: \(id) = \(data ?? "nil")")
             result(true)
         case "saveWidgetImage":
             guard let args = call.arguments as? [String: Any],
@@ -60,38 +72,22 @@ extension HomeWidgetMacOsPlugin: FlutterPlugin {
                 result(FlutterError(code: "INVALID_ARGUMENTS", message: "key and path required", details: nil))
                 return
             }
-            let targetGroupId = self.appGroupId ?? "group.portioncontrol.macos"
-            var savedPath: String? = nil
-
-            var containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: targetGroupId)
-            if containerURL == nil {
-                containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "26QZ8BPZFL.\(targetGroupId)")
+            do {
+                let imageData = try Data(contentsOf: URL(fileURLWithPath: srcPath))
+                saveToAllDefaults(key: key, value: imageData)
+                print("[HomeWidgetMacOsPlugin] saveWidgetImage stored \(key) image data (\(imageData.count) bytes)")
+                result(srcPath)
+            } catch {
+                print("[HomeWidgetMacOsPlugin] saveWidgetImage error reading image at \(srcPath): \(error)")
+                result(srcPath)
             }
-
-            if let container = containerURL {
-                let dirURL = container.appendingPathComponent("home_widget")
-                do {
-                    try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true, attributes: nil)
-                    let destURL = dirURL.appendingPathComponent("\(key).png")
-                    if FileManager.default.fileExists(atPath: destURL.path) {
-                        try FileManager.default.removeItem(at: destURL)
-                    }
-                    try FileManager.default.copyItem(at: URL(fileURLWithPath: srcPath), to: destURL)
-                    savedPath = destURL.path
-                    userDefaults().set(savedPath, forKey: key)
-                    userDefaults().synchronize()
-                } catch {
-                    print("HomeWidgetMacOsPlugin error copying image: \(error)")
-                }
-            }
-            result(savedPath ?? srcPath)
         case "getWidgetData":
             guard let args = call.arguments as? [String: Any],
                   let id = args["id"] as? String else {
                 result(FlutterError(code: "INVALID_ARGUMENTS", message: "id is required", details: nil))
                 return
             }
-            let defaults = userDefaults()
+            let defaults = UserDefaults(suiteName: appGroupId ?? "group.portioncontrol.macos") ?? UserDefaults.standard
             let value = defaults.object(forKey: id)
             result(value)
         case "getAppGroupPath":
@@ -105,9 +101,9 @@ extension HomeWidgetMacOsPlugin: FlutterPlugin {
             }
             let groupId = targetGroupId ?? "group.portioncontrol.macos"
             let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId)
-                ?? FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "26QZ8BPZFL.\(groupId)")
             result(containerURL?.path)
         case "updateWidget":
+            print("[HomeWidgetMacOsPlugin] updateWidget calling WidgetCenter.shared.reloadAllTimelines()")
             if #available(macOS 11.0, *) {
                 WidgetCenter.shared.reloadAllTimelines()
             }

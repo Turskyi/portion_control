@@ -69,10 +69,18 @@ private struct LocalizedStrings {
 // MARK: - Timeline Provider
 struct Provider: TimelineProvider {
     private func userDefaults() -> UserDefaults? {
-        if let defaults = UserDefaults(suiteName: "group.portioncontrol.macos") {
-            return defaults
+        let suites = [
+            "group.portioncontrol.macos",
+            "group.dmytrowidget",
+            "26QZ8BPZFL.group.portioncontrol.macos"
+        ]
+        for suite in suites {
+            if let defaults = UserDefaults(suiteName: suite),
+               defaults.string(forKey: WidgetDataKeys.weight) != nil {
+                return defaults
+            }
         }
-        return UserDefaults(suiteName: "26QZ8BPZFL.group.portioncontrol.macos")
+        return UserDefaults(suiteName: "group.portioncontrol.macos") ?? UserDefaults.standard
     }
 
     func placeholder(in context: Context) -> PortionControlMacEntry {
@@ -110,22 +118,34 @@ struct Provider: TimelineProvider {
         let lastUpdated = defaults?.string(forKey: WidgetDataKeys.lastUpdated)
         let locale = defaults?.string(forKey: WidgetDataKeys.locale)
 
+        print("[PortionControlWidgetsMac] readData -> weight=\(weight ?? "nil"), consumed=\(consumed ?? "nil"), limit=\(portionControl ?? "nil")")
+
         var midpointChartImage: NSImage?
         var lineChartImage: NSImage?
 
-        if let path = defaults?.string(forKey: WidgetDataKeys.midpointImagePath),
-           let image = NSImage(contentsOfFile: path) {
+        if let data = defaults?.data(forKey: WidgetDataKeys.midpointImagePath),
+           let image = NSImage(data: data) {
+            midpointChartImage = image
+        } else if let path = defaults?.string(forKey: WidgetDataKeys.midpointImagePath),
+                  let image = NSImage(contentsOfFile: path) {
             midpointChartImage = image
         }
 
-        if let path = defaults?.string(forKey: WidgetDataKeys.lineChartImagePath),
-           let image = NSImage(contentsOfFile: path) {
+        if let data = defaults?.data(forKey: WidgetDataKeys.lineChartImagePath),
+           let image = NSImage(data: data) {
+            lineChartImage = image
+        } else if let path = defaults?.string(forKey: WidgetDataKeys.lineChartImagePath),
+                  let image = NSImage(contentsOfFile: path) {
             lineChartImage = image
         }
 
         if midpointChartImage == nil && lineChartImage == nil,
-           let legacyPath = defaults?.string(forKey: WidgetDataKeys.legacyImagePath),
-           let legacyImage = NSImage(contentsOfFile: legacyPath) {
+           let legacyData = defaults?.data(forKey: WidgetDataKeys.legacyImagePath),
+           let legacyImage = NSImage(data: legacyData) {
+            midpointChartImage = legacyImage
+        } else if midpointChartImage == nil && lineChartImage == nil,
+                  let legacyPath = defaults?.string(forKey: WidgetDataKeys.legacyImagePath),
+                  let legacyImage = NSImage(contentsOfFile: legacyPath) {
             midpointChartImage = legacyImage
         }
 
@@ -185,78 +205,80 @@ struct PortionControlWidgetsMacEntryView: View {
             }
         }()
 
-        ZStack {
-            // Background dual chart diagrams
-            VStack(spacing: 8) {
-                if let midpointImg = entry.midpointChartImage {
-                    Image(nsImage: midpointImg)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                }
-
-                if let lineChartImg = entry.lineChartImage {
-                    Image(nsImage: lineChartImg)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                }
-            }
-            .padding(.horizontal, 8)
-
-            // Overlay text details
-            VStack {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if weightValue != 0.0, let weight = entry.weight {
-                            Text("\(strings.weightLabel) \(weight) kg")
-                                .font(.system(size: 16, weight: .bold))
-                        } else {
-                            Text("PortionControl")
-                                .font(.system(size: 16, weight: .bold))
-                        }
-
-                        if consumedValue != 0.0, let consumed = entry.consumed {
-                            Text("\(strings.consumedLabel) \(consumed) g")
-                                .font(.system(size: 14))
-                        }
-
-                        if weightValue != 0.0, let portionControl = entry.portionControl,
-                           !portionControl.isEmpty {
-                            Text("\(strings.limitLabel) \(portionControl) g")
-                                .font(.system(size: 14))
-                        }
+        VStack(alignment: .leading, spacing: 6) {
+            // Top card: Weight & Consumed
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if weightValue != 0.0, let weight = entry.weight {
+                        Text("\(strings.weightLabel) \(weight) kg")
+                            .font(.system(size: 15, weight: .bold))
+                    } else {
+                        Text("PortionControl")
+                            .font(.system(size: 15, weight: .bold))
                     }
-                    .padding(8)
-                    .background(.thinMaterial.opacity(0.75))
-                    .cornerRadius(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding([.top, .leading], 8)
+
+                    if consumedValue != 0.0, let consumed = entry.consumed {
+                        Text("\(strings.consumedLabel) \(consumed) g")
+                            .font(.system(size: 13))
+                    }
+
+                    if weightValue != 0.0, let portionControl = entry.portionControl,
+                       !portionControl.isEmpty {
+                        Text("\(strings.limitLabel) \(portionControl) g")
+                            .font(.system(size: 13))
+                    }
                 }
+                .padding(6)
+                .background(.thinMaterial.opacity(0.85))
+                .cornerRadius(8)
 
                 Spacer()
+            }
 
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(recommendationText)
-                            .font(.system(size: 13, weight: .bold))
-                            .multilineTextAlignment(.leading)
+            Spacer(minLength: 4)
 
-                        if let lastUpdated = entry.lastUpdated, !lastUpdated.isEmpty {
-                            Text(lastUpdated)
-                                .font(.system(size: 11))
-                        }
+            // Midpoint Indicator Diagram
+            if let midpointImg = entry.midpointChartImage {
+                Image(nsImage: midpointImg)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+            }
+
+            Spacer(minLength: 4)
+
+            // Line Chart Diagram (Aspect ratio 7.27:1 fills 100% full width with zero cut-off!)
+            if let lineChartImg = entry.lineChartImage {
+                Image(nsImage: lineChartImg)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+            }
+
+            Spacer(minLength: 4)
+
+            // Bottom card: Recommendation & Last updated
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(recommendationText)
+                        .font(.system(size: 12, weight: .bold))
+                        .multilineTextAlignment(.leading)
+
+                    if let lastUpdated = entry.lastUpdated, !lastUpdated.isEmpty {
+                        Text(lastUpdated)
+                            .font(.system(size: 10))
                     }
-                    .padding(8)
-                    .background(.thinMaterial.opacity(0.75))
-                    .cornerRadius(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding([.bottom, .leading], 8)
                 }
+                .padding(6)
+                .background(.thinMaterial.opacity(0.85))
+                .cornerRadius(8)
+
+                Spacer()
             }
         }
+        .padding(10)
         .containerBackground(for: .widget) {
             RadialGradient(
                 gradient: Gradient(colors: [

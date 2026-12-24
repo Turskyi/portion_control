@@ -23,7 +23,6 @@
     <true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(TeamIdentifierPrefix)group.portioncontrol.macos</string>
 		<string>group.portioncontrol.macos</string>
 	</array>
 </dict>

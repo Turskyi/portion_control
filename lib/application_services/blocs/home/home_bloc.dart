@@ -1525,13 +1525,17 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             await _homeWidgetService.renderFlutterWidget(
               MediaQuery(
                 data: const MediaQueryData(
-                  size: Size(400, 200),
+                  size: Size(400, 55),
                 ),
-                child: BodyWeightLineChart(
-                  bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+                child: SizedBox(
+                  width: 400,
+                  height: 55,
+                  child: BodyWeightLineChart(
+                    bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+                  ),
                 ),
               ),
-              logicalSize: const Size(400, 200),
+              logicalSize: const Size(400, 55),
               key: HomeWidgetKey.imageLineChart.stringValue,
             );
           }

@@ -434,15 +434,19 @@ class MenuBloc extends Bloc<MenuEvent, MenuState> {
             _homeWidgetService.renderFlutterWidget(
               MediaQuery(
                 data: const MediaQueryData(
-                  size: Size(400, 200),
+                  size: Size(400, 55),
                 ),
-                child: BodyWeightLineChart(
-                  bodyWeightEntries: bodyWeightEntries
-                      .takeLast(DateTime.daysPerWeek * 2)
-                      .toList(),
+                child: SizedBox(
+                  width: 400,
+                  height: 55,
+                  child: BodyWeightLineChart(
+                    bodyWeightEntries: bodyWeightEntries
+                        .takeLast(DateTime.daysPerWeek * 2)
+                        .toList(),
+                  ),
                 ),
               ),
-              logicalSize: const Size(400, 200),
+              logicalSize: const Size(400, 55),
               key: HomeWidgetKey.imageLineChart.stringValue,
             );
           }
