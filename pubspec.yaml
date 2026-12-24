@@ -7,7 +7,7 @@ habits."
 
 publish_to: 'none'
 
-version: 1.2.5+25
+version: 1.2.6+26
 
 environment:
   sdk: '>=3.9.2 <4.0.0'
@@ -26,7 +26,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.4
-  flutter_email_sender: ^11.2.0
+  flutter_email_sender: ^11.2.1
   flutter_local_notifications: ^23.2.0
   flutter_localizations:
     sdk: flutter
@@ -40,7 +40,7 @@ dependencies:
   flutter_widget_from_html_core: ^0.18.0
   google_fonts: ^9.0.0
   home_widget: ^0.11.0
-  image_picker: ^1.1.2
+  image_picker: ^1.2.4
   in_app_update: ^5.0.0
   intl: ^0.20.3
   meta: ^1.19.0
