@@ -107,8 +107,7 @@ class PortionControlMessage extends StatelessWidget {
                   '$useAsReferenceSuffix',
                   style: textTheme.bodyMedium,
                 )
-              else if (portionControl > constants.kSafeMinimumFoodIntakeG &&
-                  portionControl < constants.kMaxDailyFoodLimit)
+              else if (state.hasCalculatedPortionControl)
                 Text(
                   '${state.previousPortionControlInfo}\n'
                   '$useAsReferenceSuffix',
@@ -146,8 +145,7 @@ class PortionControlMessage extends StatelessWidget {
         } else if (state.isWeightDecreasingOrSame && isWeightBelowHealthy) {
           if (state.isMealsConfirmedForToday &&
               portionControl > constants.kSafeMinimumFoodIntakeG) {
-            if (portionControl != constants.kMaxDailyFoodLimit &&
-                portionControl != constants.kSafeMinimumFoodIntakeG) {
+            if (state.hasCalculatedPortionControl) {
               final String prefix = translate(
                 'portion_control_status.warning_weight_dropping_prefix',
               );

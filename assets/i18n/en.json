@@ -1437,6 +1437,8 @@
     "what_is_portion_control_content": "Portion control is an approach to mindful eating based on measuring food weight in grams. In this app, portion control is represented as a numeric reference calculated from past food logs and body-weight entries. The app displays this information for self-observation only and does not provide recommendations or medical advice.",
     "how_limits_calculated_title": "How is your daily limit calculated?",
     "how_limits_calculated_content": "The core rule is simple: if your weight increases, your food limit for today is set to what you ate yesterday (or the food intake level recorded when your weight increased). This feedback loop helps stop weight gain without calorie counting. If your weight decreases or stays in a healthy range, your limit relaxes.",
+    "first_launch_expectation_title": "First launch & initial tracking",
+    "first_launch_expectation_content": "Personalized portion control recommendations require consistent daily logging of your body weight and food intake. When you first install the app or if tracking data is incomplete, no portion control limit is displayed on your home screen or widget until enough observations are recorded.",
     "how_limits_work_title": "How Portion Control Limits Work",
     "how_limits_work_content": "If your weight goes up today, today's limit is set to what you ate yesterday (or the food intake level recorded when your weight increased) to stop further weight gain.",
     "why_grams_title": "Why grams matter more than calories?",

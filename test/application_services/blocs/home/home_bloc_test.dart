@@ -559,5 +559,91 @@ void main() {
         ).called(1);
       },
     );
+
+    group('hasCalculatedPortionControl', () {
+      test(
+        'returns false when portionControl is equal to a fallback constant '
+        'or lacks proof',
+        () {
+          final HomeState stateWithMaxLimit = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 0,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: constants.kMaxDailyFoodLimit,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: false,
+          );
+
+          expect(stateWithMaxLimit.hasCalculatedPortionControl, isFalse);
+
+          final HomeState stateWithSafeMin = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 1500,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: constants.kSafeMinimumFoodIntakeG,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: true,
+          );
+
+          expect(stateWithSafeMin.hasCalculatedPortionControl, isFalse);
+
+          final HomeState stateWithAbsoluteMin = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 1500,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: constants.kAbsoluteMinimumFoodIntakeG,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: true,
+          );
+
+          expect(stateWithAbsoluteMin.hasCalculatedPortionControl, isFalse);
+        },
+      );
+
+      test(
+        'returns true when portionControl is a calculated value between '
+        'limits with proof',
+        () {
+          final HomeState calculatedState = DetailsSubmittedState(
+            userDetails: UserDetails(
+              heightInCm: 175,
+              dateOfBirth: DateTime(1994, 1, 1),
+              gender: Gender.male,
+            ),
+            bodyWeight: 70,
+            yesterdayConsumedTotal: 1800,
+            bodyWeightEntries: const <BodyWeight>[],
+            foodEntries: const <FoodWeight>[],
+            portionControl: 1850.0,
+            language: Language.en,
+            date: DateTime.now(),
+            hasWeightIncreaseProof: true,
+          );
+
+          expect(calculatedState.hasCalculatedPortionControl, isTrue);
+        },
+      );
+    });
   });
 }

@@ -1464,9 +1464,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControlSummary.consumed.toString(),
         );
 
+        final String widgetPortionControlText =
+            state.hasCalculatedPortionControl
+            ? portionControlSummary.portionControl.toString()
+            : '';
+
         _homeWidgetService.saveWidgetData<String>(
           HomeWidgetKey.portionControl.stringValue,
-          portionControlSummary.portionControl.toString(),
+          widgetPortionControlText,
         );
 
         _homeWidgetService.saveWidgetData<String>(

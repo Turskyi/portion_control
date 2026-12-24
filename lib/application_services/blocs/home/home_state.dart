@@ -31,6 +31,16 @@ sealed class HomeState {
       portionControl < constants.kMaxDailyFoodLimit &&
       hasWeightIncreaseProof;
 
+  /// Returns `true` if portion control is a personalized recommendation derived
+  /// from user weight and food logging history, rather than one of the three
+  /// technical safeguard constants (`kMaxDailyFoodLimit`,
+  /// `kSafeMinimumFoodIntakeG`, or `kAbsoluteMinimumFoodIntakeG`).
+  bool get hasCalculatedPortionControl =>
+      isSafePortionControl &&
+      portionControl != constants.kMaxDailyFoodLimit &&
+      portionControl != constants.kSafeMinimumFoodIntakeG &&
+      portionControl != constants.kAbsoluteMinimumFoodIntakeG;
+
   // Helper getter to check if yesterday's consumption is positive AND
   // would be a safe portion size if used today.
   bool get _isYesterdayConsumedTotalASafePortion =>
@@ -291,7 +301,8 @@ sealed class HomeState {
   String get previousPortionControlInfo {
     return (yesterdayConsumedTotal != adjustedPortion &&
             adjustedPortion != constants.kMaxDailyFoodLimit &&
-            adjustedPortion != constants.kSafeMinimumFoodIntakeG)
+            adjustedPortion != constants.kSafeMinimumFoodIntakeG &&
+            adjustedPortion != constants.kAbsoluteMinimumFoodIntakeG)
         ? '\n${translate(
             'home_page.previous_portion_control',
             args: <String, Object?>{'adjustedPortion': adjustedPortion},
