@@ -233,7 +233,8 @@
     "use_as_reference_suffix": "\nUse this as a reference today!",
     "weight_increasing_good": "📈 Your weight is increasing, which is good! 💪 Ensure you eat nutritious meals to reach a healthy weight. 🥗🍞",
     "warning_weight_dropping_prefix": "⚠️ Warning: Your weight is dropping below the healthy range! ❗\nConsider increasing your food intake. 🍔🍚\n🍽️ Minimum intake for today: ",
-    "warning_weight_dropping_general": "⚠️ Warning: Your weight is dropping below the healthy range! ❗ Consider increasing your food intake. 🍔🍚"
+    "warning_weight_dropping_general": "⚠️ Warning: Your weight is dropping below the healthy range! ❗ Consider increasing your food intake. 🍔🍚",
+    "limit_explanation_hint": "💡 If your weight goes up today, today's limit is set to what you ate yesterday."
   },
   "dialog": {
     "reset_data_title": "Reset Data",
@@ -1434,6 +1435,10 @@
     "disclaimer_full": "The content is provided for educational purposes only and is not medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider before making medical decisions.",
     "what_is_portion_control_title": "What is portion control?",
     "what_is_portion_control_content": "Portion control is an approach to mindful eating based on measuring food weight in grams. In this app, portion control is represented as a numeric reference calculated from past food logs and body-weight entries. The app displays this information for self-observation only and does not provide recommendations or medical advice.",
+    "how_limits_calculated_title": "How is your daily limit calculated?",
+    "how_limits_calculated_content": "The core rule is simple: if your weight increases, your food limit for today is set to what you ate yesterday (or the food intake level recorded when your weight increased). This feedback loop helps stop weight gain without calorie counting. If your weight decreases or stays in a healthy range, your limit relaxes.",
+    "how_limits_work_title": "How Portion Control Limits Work",
+    "how_limits_work_content": "If your weight goes up today, today's limit is set to what you ate yesterday (or the food intake level recorded when your weight increased) to stop further weight gain.",
     "why_grams_title": "Why grams matter more than calories?",
     "why_grams_content": "Grams describe the actual amount you put on your plate. Calories can vary widely between foods; weighing in grams keeps tracking consistent and makes portion adjustments practical.",
     "how_to_weigh_title": "How to weigh food correctly?",

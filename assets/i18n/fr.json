@@ -233,7 +233,8 @@
     "use_as_reference_suffix": "\nUtilisez ceci comme référence aujourd'hui !",
     "weight_increasing_good": "📈 Votre poids augmente, ce qui est bien ! 💪 Assurez-vous de manger des repas nutritifs pour atteindre un poids santé. 🥗🍞",
     "warning_weight_dropping_prefix": "⚠️ Attention : Votre poids chute en dessous de la plage de santé ! ❗\nConsidérez d'augmenter votre apport alimentaire. 🍔🍚\n🍽️ Apport minimum pour aujourd'hui : ",
-    "warning_weight_dropping_general": "⚠️ Attention : Votre poids chute en dessous de la plage de santé ! ❗ Considérez d'augmenter votre apport alimentaire. 🍔🍚"
+    "warning_weight_dropping_general": "⚠️ Attention : Votre poids chute en dessous de la plage de santé ! ❗ Considérez d'augmenter votre apport alimentaire. 🍔🍚",
+    "limit_explanation_hint": "💡 Si votre poids augmente aujourd'hui, votre limite d'aujourd'hui est fixée à ce que vous avez mangé hier."
   },
   "dialog": {
     "reset_data_title": "Réinitialiser les données",
@@ -1434,6 +1435,10 @@
     "disclaimer_full": "Le contenu est fourni à des fins éducatives uniquement et ne constitue pas un avis médical, un diagnostic ou un traitement. Consultez toujours un professionnel de santé qualifié avant de prendre des décisions médicales.",
     "what_is_portion_control_title": "Qu’est-ce que le contrôle des portions ?",
     "what_is_portion_control_content": "Le contrôle des portions est une approche de l’alimentation consciente basée sur la pesée des aliments en grammes. Dans cette application, le contrôle des portions est représenté par une référence numérique calculée à partir des journaux alimentaires passés et des entrées de poids corporel. L’application affiche ces informations uniquement pour l’auto-observation et ne fournit ni recommandations ni avis médical.",
+    "how_limits_calculated_title": "Comment votre limite quotidienne est-elle calculée ?",
+    "how_limits_calculated_content": "La règle de base est simple : si votre poids augmente, votre limite alimentaire pour aujourd'hui est fixée à ce que vous avez consommé hier (ou lors d'une précédente prise de poids). Cette boucle de rétroaction permet de stopper la prise de poids sans compter les calories. Si votre poids diminue ou reste stable, la limite s'assouplit.",
+    "how_limits_work_title": "Comment fonctionnent les limites de contrôle des portions",
+    "how_limits_work_content": "Si votre poids augmente aujourd'hui, votre limite d'aujourd'hui est fixée à ce que vous avez consommé hier (ou lors d'une précédente prise de poids) pour stopper la prise de poids.",
     "why_grams_title": "Pourquoi les grammes sont plus importants que les calories ?",
     "why_grams_content": "Les grammes décrivent la quantité réelle que vous mettez dans votre assiette. Les calories peuvent varier énormément d’un aliment à l’autre ; peser en grammes permet un suivi cohérent et des ajustements de portions pratiques.",
     "how_to_weigh_title": "Comment peser les aliments correctement ?",

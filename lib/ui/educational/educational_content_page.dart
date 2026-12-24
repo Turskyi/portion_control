@@ -73,6 +73,20 @@ class EducationalContentPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
+                translate(
+                  'educational_content.how_limits_calculated_title',
+                ),
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                translate(
+                  'educational_content.how_limits_calculated_content',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
                 translate('educational_content.safety_limits_title'),
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
