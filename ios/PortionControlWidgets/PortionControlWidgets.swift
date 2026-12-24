@@ -208,7 +208,7 @@ struct PortionControlWidgetsEntryView: View {
                     .background(.thinMaterial.opacity(0.7))
                     .cornerRadius(10)
                     .frame(width: UIScreen.main.bounds.width * 0.7, alignment: .leading)
-                    .padding([.top, .leading], 4)
+                    .padding([.top, .leading], 8)
                 }
 
                 Spacer()
@@ -230,7 +230,7 @@ struct PortionControlWidgetsEntryView: View {
                     .background(.thinMaterial.opacity(0.7))
                     .cornerRadius(10)
                     .frame(width: UIScreen.main.bounds.width * 0.7, alignment: .leading)
-                    .padding([.bottom, .leading], 4)
+                    .padding([.bottom, .leading], 8)
                 }
             }
         }
