@@ -31,6 +31,7 @@ import 'package:portion_control/res/enums/home_widget_keys.dart';
 import 'package:portion_control/services/feedback_email_service.dart';
 import 'package:portion_control/services/home_widget_service.dart';
 import 'package:portion_control/ui/home/widgets/body_weight_line_chart.dart';
+import 'package:portion_control/ui/widgets/midpoint_diagram.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 part 'home_event.dart';
@@ -1479,22 +1480,55 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           portionControlSummary.recommendation,
         );
 
-        if (state.bodyWeightEntries.length > 1) {
-          // Line Chart of Body Weight trends for the last two weeks.
+        if (state.hasValidHeightForMidpoint && todayBodyWeight.weight > 0) {
+          final (
+            double minHealthyWeight,
+            double maxHealthyWeight,
+          ) = BmiCategory.healthyWeightRange(
+            state.heightInCm,
+            ageInYears: state.age,
+            gender: state.gender,
+          );
+
           await _homeWidgetService.renderFlutterWidget(
             MediaQuery(
               data: const MediaQueryData(
-                // Logical pixels for the chart rendering.
-                size: Size(400, 200),
+                size: Size(400, 140),
               ),
-              child: BodyWeightLineChart(
-                bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+              child: Material(
+                color: Colors.transparent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: MidpointDiagram(
+                    currentWeight: todayBodyWeight.weight,
+                    midpointWeight: state.midpointWeight,
+                    minHealthyWeight: minHealthyWeight,
+                    maxHealthyWeight: maxHealthyWeight,
+                  ),
+                ),
               ),
             ),
-            // This is the logical size for the home_widget plugin.
-            logicalSize: const Size(400, 200),
+            logicalSize: const Size(400, 140),
             key: HomeWidgetKey.image.stringValue,
           );
+        } else {
+          if (state.bodyWeightEntries.length > 1) {
+            // Line Chart of Body Weight trends for the last two weeks.
+            await _homeWidgetService.renderFlutterWidget(
+              MediaQuery(
+                data: const MediaQueryData(
+                  // Logical pixels for the chart rendering.
+                  size: Size(400, 200),
+                ),
+                child: BodyWeightLineChart(
+                  bodyWeightEntries: state.lastTwoWeeksBodyWeightEntries,
+                ),
+              ),
+              // This is the logical size for the home_widget plugin.
+              logicalSize: const Size(400, 200),
+              key: HomeWidgetKey.image.stringValue,
+            );
+          }
         }
 
         _homeWidgetService.updateWidget(
