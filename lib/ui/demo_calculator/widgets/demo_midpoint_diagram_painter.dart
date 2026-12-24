@@ -109,7 +109,7 @@ class DemoMidpointDiagramPainter extends CustomPainter {
 
         canvas.drawRRect(stripeRRect, stripePaint);
 
-        // 3. Midpoint tick
+        // 3. Midpoint tick shadow & tick fill
         final Rect tickRect = Rect.fromLTRB(
           tickCenterX - (_tickWidth / 2),
           stripeCenterY - (_tickHeight / 2),
@@ -120,6 +120,15 @@ class DemoMidpointDiagramPainter extends CustomPainter {
           tickRect,
           const Radius.circular(_tickWidth / 2),
         );
+
+        final Paint tickShadowPaint = Paint()
+          ..color = const Color(0x4D000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
+        canvas.drawRRect(
+          tickRRect.shift(const Offset(0.0, 2.0)),
+          tickShadowPaint,
+        );
+
         final Paint tickPaint = Paint()..color = const Color(0xFFFFFFFF);
         canvas.drawRRect(tickRRect, tickPaint);
 
