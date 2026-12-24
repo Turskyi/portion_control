@@ -3,6 +3,7 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:portion_control/domain/enums/gender.dart';
 import 'package:portion_control/domain/models/bmi_category.dart';
 import 'package:portion_control/ui/home/widgets/midpoint_shimmer_text.dart';
+import 'package:portion_control/ui/widgets/midpoint_diagram.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HealthyWeightRecommendations extends StatelessWidget {
@@ -111,6 +112,18 @@ class HealthyWeightRecommendations extends StatelessWidget {
                       color: category.color(context),
                     ),
                   ),
+                  if (weight > 0 &&
+                      midpointWeight > 0 &&
+                      minHealthyWeight < maxHealthyWeight)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: MidpointDiagram(
+                        currentWeight: weight,
+                        midpointWeight: midpointWeight,
+                        minHealthyWeight: minHealthyWeight,
+                        maxHealthyWeight: maxHealthyWeight,
+                      ),
+                    ),
                 ],
               ),
             ),
